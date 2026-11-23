@@ -15,13 +15,22 @@ enum class FrequenciaTratamento(val rotulo: String, val doses: Int) {
     }
 }
 
+/** Situação da dose de HOJE em um horário do tratamento. */
+data class DoseUi(
+    val horarioId: Int,
+    val hora: String,               // "HH:mm"
+    val tomada: Boolean,
+    val horaConfirmacao: String?    // "HH:mm" em que foi tomada
+)
+
 data class TratamentoUi(
     val id: Int,
     val nome: String,
     val dosagem: String,
     val frequencia: String,
     val lembreteAtivo: Boolean,
-    val horarios: List<String> // "HH:mm", em ordem
+    val horarios: List<String>, // "HH:mm", em ordem
+    val doses: List<DoseUi> = emptyList() // um item por horário, com a situação de hoje
 )
 
 /** Dados do formulário (novo ou edição). horarios tem um item por dose; null = ainda não escolhido. */
@@ -50,5 +59,6 @@ data class TratamentosState(
     val tratamentos: List<TratamentoUi> = emptyList(),
     val salvando: Boolean = false,
     val excluindoId: Int? = null,
+    val tomandoHorarioId: Int? = null,
     val aviso: String? = null
 )

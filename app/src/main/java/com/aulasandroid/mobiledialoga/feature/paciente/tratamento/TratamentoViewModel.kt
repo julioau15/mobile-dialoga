@@ -25,8 +25,12 @@ class TratamentoViewModel : ViewModel() {
             try {
                 val resp = service.listarTratamentosMe(token).awaitResponse()
                 state = when {
-                    resp.isSuccessful ->
-                        state.copy(carregando = false, tratamentos = TratamentoMapper.lista(resp.body()))
+                    resp.isSuccessful -> {
+                        // o GET de tratamentos não traz a dose de hoje: ela vem de GET /pacientes/me/doses
+                        val lista = TratamentoMapper.lista(resp.body())
+                        val hoje = carregarDosesHoje(token)
+                        state.copy(carregando = false, tratamentos = TratamentoMapper.comDosesHoje(lista, hoje))
+                    }
                     resp.code() == 404 -> // o back responde 404 quando não há tratamentos
                         state.copy(carregando = false, tratamentos = emptyList())
                     else -> state.copy(carregando = false, erro = "Não foi possível carregar os tratamentos.")
@@ -38,6 +42,17 @@ class TratamentoViewModel : ViewModel() {
             }
         }
     }
+
+    /** Falha aqui não derruba a lista: sem a situação de hoje, as doses só aparecem como não tomadas. */
+    private suspend fun carregarDosesHoje(token: String): Map<Int, DoseHoje> =
+        try {
+            val r = service.listarDosesHoje(token).awaitResponse()
+            if (r.isSuccessful) TratamentoMapper.dosesHoje(r.body()) else emptyMap()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            emptyMap()
+        }
 
     /** [id] nulo cria; com id, edita. [onSucesso] roda depois de salvar e recarregar a lista. */
     fun salvar(authState: AuthState, id: Int?, form: FormTratamento, onSucesso: () -> Unit) {
@@ -90,6 +105,43 @@ class TratamentoViewModel : ViewModel() {
                 throw e
             } catch (e: Exception) {
                 state = state.copy(excluindoId = null, aviso = "Sem conexão com o servidor. Tente novamente.")
+            }
+        }
+    }
+
+    /** Marca como tomada a dose de hoje do horário [horarioId]. */
+    fun tomarDose(authState: AuthState, horarioId: Int) {
+        val token = authState.auth?.token ?: return
+        if (state.tomandoHorarioId != null) return
+        state = state.copy(tomandoHorarioId = horarioId)
+
+        viewModelScope.launch {
+            try {
+                val resp = service.tomarDose(token, horarioId).awaitResponse()
+                if (resp.isSuccessful) {
+                    // o back não devolve a hora da confirmação; usa a do aparelho
+                    val hora = java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+                    state = state.copy(
+                        tomandoHorarioId = null,
+                        tratamentos = state.tratamentos.map { t ->
+                            t.copy(doses = t.doses.map { d ->
+                                if (d.horarioId == horarioId) d.copy(tomada = true, horaConfirmacao = hora) else d
+                            })
+                        },
+                        aviso = "Dose registrada!"
+                    )
+                } else {
+                    // 400 = ainda não é hora (o back libera 30 min antes do horário) e já traz a mensagem pronta
+                    val motivo = if (resp.code() == 400) TratamentoMapper.mensagemErro(resp.errorBody()?.string()) else null
+                    state = state.copy(
+                        tomandoHorarioId = null,
+                        aviso = motivo ?: "Não foi possível registrar a dose. Tente novamente."
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                state = state.copy(tomandoHorarioId = null, aviso = "Sem conexão com o servidor. Tente novamente.")
             }
         }
     }

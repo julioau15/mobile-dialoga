@@ -498,6 +498,8 @@ class AuthState(private val context: Context) {
     }
 
     fun logout() {
+        // não deixa lembretes de remédio do usuário anterior ativos no aparelho
+        com.aulasandroid.mobiledialoga.core.notification.LembreteDoseScheduler.cancelarTodos(context)
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
         auth = null
         userProfile = null

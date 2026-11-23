@@ -24,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -67,6 +68,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aulasandroid.mobiledialoga.data.useAuth
+import com.aulasandroid.mobiledialoga.core.notification.LembreteDoseScheduler
 import com.aulasandroid.mobiledialoga.ui.theme.CorPrimaria
 
 private object Cores {
@@ -76,6 +78,7 @@ private object Cores {
     val Chip = Color(0xFFE9E1F4)
     val Roxo = Color(0xFF7B4FA6)
     val Verde = Color(0xFF059669)
+    val VerdeClaro = Color(0xFFF0FBF4)
     val Vermelho = Color(0xFFDC2626)
     val Cinza = Color(0xFF8A8A99)
     val Texto2 = Color(0xFF4A4458)
@@ -98,6 +101,13 @@ fun TratamentoScreen(
     var excluir by remember { mutableStateOf<TratamentoUi?>(null) }
 
     LaunchedEffect(Unit) { viewModel.carregar(authState) }
+
+    // (Re)agenda os lembretes sempre que a lista muda: novo/editado/excluído ou dose tomada.
+    LaunchedEffect(state.tratamentos) {
+        if (!state.carregando && state.erro == null) {
+            LembreteDoseScheduler.agendar(context, state.tratamentos)
+        }
+    }
 
     LaunchedEffect(state.aviso) {
         state.aviso?.let {
@@ -181,6 +191,8 @@ fun TratamentoScreen(
             TratamentoCard(
                 t = t,
                 excluindo = state.excluindoId == t.id,
+                tomandoHorarioId = state.tomandoHorarioId,
+                onTomar = { horarioId -> viewModel.tomarDose(authState, horarioId) },
                 onEditar = { editando = t; formAberto = true },
                 onExcluir = { excluir = t }
             )
@@ -237,6 +249,8 @@ fun TratamentoScreen(
 private fun TratamentoCard(
     t: TratamentoUi,
     excluindo: Boolean,
+    tomandoHorarioId: Int?,
+    onTomar: (Int) -> Unit,
     onEditar: () -> Unit,
     onExcluir: () -> Unit
 ) {
@@ -281,18 +295,75 @@ private fun TratamentoCard(
 
             if (t.horarios.isNotEmpty() || t.lembreteAtivo) {
                 Spacer(Modifier.height(10.dp))
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    t.horarios.forEach { h -> ChipHorario(h) }
-                    if (t.lembreteAtivo) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Notifications, null, tint = Cores.Verde, modifier = Modifier.size(13.dp))
-                            Spacer(Modifier.width(3.dp))
-                            Text("Lembrete ativo", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Cores.Verde)
+                // Uma linha por horário. Com um só horário o "Lembrete ativo" fica na mesma linha.
+                val lembreteNaLinha = t.doses.size <= 1
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (t.doses.isEmpty()) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            t.horarios.forEach { h -> ChipHorario(h) }
+                            if (t.lembreteAtivo) LembreteAtivo()
                         }
+                    } else {
+                        t.doses.forEach { d ->
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                if (d.tomada) {
+                                    ChipDoseTomada(d.hora, d.horaConfirmacao)
+                                } else {
+                                    ChipHorario(d.hora)
+                                    BotaoTomar(
+                                        carregando = tomandoHorarioId == d.horarioId,
+                                        habilitado = tomandoHorarioId == null,
+                                        onClick = { onTomar(d.horarioId) }
+                                    )
+                                }
+                                if (t.lembreteAtivo && lembreteNaLinha) LembreteAtivo()
+                            }
+                        }
+                        if (t.lembreteAtivo && !lembreteNaLinha) LembreteAtivo()
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun LembreteAtivo() {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Default.Notifications, null, tint = Cores.Verde, modifier = Modifier.size(13.dp))
+        Spacer(Modifier.width(3.dp))
+        Text("Lembrete ativo", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Cores.Verde)
+    }
+}
+
+@Composable
+private fun BotaoTomar(carregando: Boolean, habilitado: Boolean, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(Cores.Roxo, RoundedCornerShape(8.dp))
+            .clickable(enabled = habilitado, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        if (carregando) {
+            CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = Color.White)
+        } else {
+            Text("Tomar", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+        }
+    }
+}
+
+@Composable
+private fun ChipDoseTomada(hora: String, horaConfirmacao: String?) {
+    Row(
+        modifier = Modifier.background(Cores.VerdeClaro, RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(Icons.Default.Check, null, tint = Cores.Verde, modifier = Modifier.size(12.dp))
+        Spacer(Modifier.width(4.dp))
+        val texto = if (horaConfirmacao != null) "$hora · tomada às $horaConfirmacao" else "$hora · tomada"
+        Text(texto, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Cores.Verde)
     }
 }
 

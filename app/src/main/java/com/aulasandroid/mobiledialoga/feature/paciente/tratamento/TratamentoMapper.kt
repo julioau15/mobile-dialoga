@@ -55,15 +55,67 @@ object TratamentoMapper {
                 }?.let(::horaCurta)
             }.sorted()
 
+            val doses = (o.get("horarios")?.takeIf { it.isJsonArray }?.asJsonArray ?: JsonArray()).mapNotNull { h ->
+                val ho = h.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
+                val horarioId = ho.get("id")?.takeIf { it.isJsonPrimitive }?.let { runCatching { it.asInt }.getOrNull() }
+                    ?: return@mapNotNull null
+                val hora = ho.texto("horario", "hora")?.let(::horaCurta) ?: return@mapNotNull null
+                val dose = ho.get("dose_hoje")?.takeIf { it.isJsonObject }?.asJsonObject
+                DoseUi(
+                    horarioId = horarioId,
+                    hora = hora,
+                    tomada = dose?.texto("status")?.equals("tomada", ignoreCase = true) == true,
+                    horaConfirmacao = dose?.texto("hora_confirmacao")?.let(::horaCurta)
+                )
+            }.sortedBy { it.hora }
+
             TratamentoUi(
                 id = id,
                 nome = nome,
                 dosagem = o.texto("dosagem", "dose").orEmpty(),
                 frequencia = o.texto("frequencia").orEmpty(),
                 lembreteAtivo = o.ativo("lembrete_ativo"),
-                horarios = horarios
+                horarios = horarios,
+                doses = doses
             )
         }
+
+    /**
+     * Resposta do GET /pacientes/me/doses:
+     * { response: { doses: [ { id_horario_tratamento, status, data_hora_confirmacao: "2026-11-23 09:30:00" } ] } }.
+     * Devolve a situação de hoje por id do horário.
+     */
+    fun dosesHoje(json: JsonObject?): Map<Int, DoseHoje> {
+        val resp = json?.get("response")?.takeIf { it.isJsonObject }?.asJsonObject ?: return emptyMap()
+        val doses = resp.get("doses")?.takeIf { it.isJsonArray }?.asJsonArray ?: return emptyMap()
+        val mapa = mutableMapOf<Int, DoseHoje>()
+        doses.forEach { el ->
+            val o = el.takeIf { it.isJsonObject }?.asJsonObject ?: return@forEach
+            val id = o.get("id_horario_tratamento")?.takeIf { it.isJsonPrimitive }
+                ?.let { runCatching { it.asInt }.getOrNull() } ?: return@forEach
+            mapa[id] = DoseHoje(
+                tomada = o.texto("status")?.equals("tomada", ignoreCase = true) == true,
+                horaConfirmacao = o.texto("data_hora_confirmacao")?.let(::horaCurta)
+            )
+        }
+        return mapa
+    }
+
+    /** Aplica a situação de hoje (GET /pacientes/me/doses) nas doses de cada tratamento. */
+    fun comDosesHoje(tratamentos: List<TratamentoUi>, hoje: Map<Int, DoseHoje>): List<TratamentoUi> =
+        if (hoje.isEmpty()) tratamentos
+        else tratamentos.map { t ->
+            t.copy(doses = t.doses.map { d ->
+                val h = hoje[d.horarioId]
+                if (h != null && h.tomada) d.copy(tomada = true, horaConfirmacao = h.horaConfirmacao) else d
+            })
+        }
+
+    /** Texto do campo "message" de uma resposta de erro do back (ex.: dose ainda não liberada). */
+    fun mensagemErro(corpo: String?): String? = runCatching {
+        com.google.gson.Gson().fromJson(corpo, JsonObject::class.java)
+            ?.get("message")?.takeIf { it.isJsonPrimitive }?.asString
+    }.getOrNull()?.takeIf { it.isNotBlank() }
 
     /** Corpo do POST /pacientes/me/tratamentos e do PUT /tratamentos/{id} (o PUT exige "horarios"). */
     fun corpo(form: FormTratamento): JsonObject = JsonObject().apply {
@@ -78,3 +130,6 @@ object TratamentoMapper {
         })
     }
 }
+
+/** Situação de hoje de um horário, como o back devolve em GET /pacientes/me/doses. */
+data class DoseHoje(val tomada: Boolean, val horaConfirmacao: String?)
