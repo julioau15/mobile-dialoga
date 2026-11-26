@@ -40,16 +40,17 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorPrimaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
 import java.util.Locale
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
 
 private const val MILISSEGUNDOS_POR_DIA = 86_400_000L
 
 // Tema claro do app para os seletores de data/hora (o app usa cores claras fixas, mesmo com o celular em modo escuro)
-private val EsquemaClaro = lightColorScheme(
+private val EsquemaClaro get() = lightColorScheme(
     primary = CorPrimaria,
     onPrimary = CorBranco,
-    surface = CorBranco,
+    surface = CorSuperficie,
     onSurface = CorTexto,
-    background = CorBranco,
+    background = CorSuperficie,
     onBackground = CorTexto,
     error = CorErro
 )
@@ -252,7 +253,7 @@ private fun CampoProfissional(
                 expanded = sugestoesAbertas && sugestoes.isNotEmpty(),
                 onDismissRequest = { sugestoesAbertas = false },
                 properties = PopupProperties(focusable = false),
-                containerColor = CorBranco
+                containerColor = CorSuperficie
             ) {
                 sugestoes.forEach { profissional ->
                     DropdownMenuItem(
@@ -346,7 +347,7 @@ private fun CampoLista(
             DropdownMenu(
                 expanded = aberta,
                 onDismissRequest = { aberta = false },
-                containerColor = CorBranco
+                containerColor = CorSuperficie
             ) {
                 opcoes.forEach { opcao ->
                     DropdownMenuItem(

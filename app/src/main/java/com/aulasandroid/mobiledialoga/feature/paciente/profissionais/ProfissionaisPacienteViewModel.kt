@@ -44,6 +44,8 @@ data class ProfissionalBuscaUi(
     val crp: String?
 )
 
+data class EspecialidadeUi(val id: Int, val nome: String)
+
 data class ProfissionaisPacienteState(
     val isLoading: Boolean = false,
     val carregou: Boolean = false,
@@ -53,6 +55,12 @@ data class ProfissionaisPacienteState(
     val buscando: Boolean = false,
     val buscaFeita: Boolean = false,
     val resultadosBusca: List<ProfissionalBuscaUi> = emptyList(),
+    // filtro por especialidade do modal "Novo profissional"
+    val especialidades: List<EspecialidadeUi> = emptyList(),
+    val buscandoArea: Boolean = false,
+    val areaFeita: Boolean = false,
+    val erroArea: String? = null,
+    val resultadosArea: List<ProfissionalBuscaUi> = emptyList(),
     // ações
     val salvando: Boolean = false,
     val toast: String? = null,
@@ -74,7 +82,14 @@ class ProfissionaisPacienteViewModel : ViewModel() {
     }
 
     fun limparBusca() {
-        state = state.copy(buscando = false, buscaFeita = false, resultadosBusca = emptyList())
+        state = state.copy(
+            buscando = false, buscaFeita = false, resultadosBusca = emptyList(),
+            buscandoArea = false, areaFeita = false, erroArea = null, resultadosArea = emptyList()
+        )
+    }
+
+    fun limparArea() {
+        state = state.copy(buscandoArea = false, areaFeita = false, erroArea = null, resultadosArea = emptyList())
     }
 
     // ---------------------------------------------------------------------
@@ -179,6 +194,92 @@ class ProfissionaisPacienteViewModel : ViewModel() {
                 }
             }
             state = state.copy(buscando = false, buscaFeita = true, resultadosBusca = resultados)
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Filtro por especialidade (modal "Novo profissional")
+    // ---------------------------------------------------------------------
+
+    /** Carrega as especialidades que existem no app (GET /especialidades). */
+    fun carregarEspecialidades() {
+        if (state.especialidades.isNotEmpty()) return
+        viewModelScope.launch {
+            val resp = chamar { RetrofitFactory().getEspecialidadeService().listarEspecialidades() }
+            val lista = resp.corpo.listaEm("especialidade", "especialidades").mapNotNull { elem ->
+                try {
+                    val obj = elem.asJsonObject
+                    val id = obj.num("id")
+                    val nome = obj.txt("especialidade") ?: obj.txt("nome")
+                    if (id > 0 && nome != null) EspecialidadeUi(id, nome) else null
+                } catch (_: Exception) {
+                    null
+                }
+            }.sortedBy { it.nome }
+            state = state.copy(especialidades = lista)
+        }
+    }
+
+    /**
+     * Lista os profissionais APROVADOS de uma especialidade, só com rotas que já existem no back:
+     *  1) GET /profissionais -> todos, com as especialidades de cada um (o filtro é feito aqui)
+     *  2) GET /profissionais/busca?q=nome -> confirma quem é aprovado (a busca só devolve aprovados)
+     */
+    fun buscarPorEspecialidade(token: String, idEspecialidade: Int) {
+        state = state.copy(buscandoArea = true, areaFeita = false, erroArea = null, resultadosArea = emptyList())
+
+        viewModelScope.launch {
+            val todos = chamar { RetrofitFactory().getProfissionalService().listarProfissionais(token) }
+            // 404 = o back não achou nenhum profissional (lista vazia, não é erro)
+            if (todos.falhou) {
+                state = state.copy(
+                    buscandoArea = false,
+                    areaFeita = true,
+                    erroArea = mensagemErroHttp(todos.codigo, !todos.conectou, "buscar os profissionais da especialidade")
+                )
+                return@launch
+            }
+
+            val jaVinculados = state.profissionais.filter { it.atual }.map { it.idProfissional }.toSet()
+
+            val daArea = todos.corpo.listaEm("profissional").mapNotNull { elem ->
+                try {
+                    val obj = elem.asJsonObject
+                    val id = obj.num("id")
+                    val atendeNaArea = obj.getAsJsonArray("especialidade")?.any {
+                        it.isJsonObject && it.asJsonObject.num("id") == idEspecialidade
+                    } ?: false
+                    val nome = obj.txt("nome_completo")
+                    if (id <= 0 || id in jaVinculados || !atendeNaArea || nome == null) null else id to nome
+                } catch (_: Exception) {
+                    null
+                }
+            }.take(30)
+
+            // só entram os aprovados: a busca por nome devolve apenas aprovados
+            val confirmados = coroutineScope {
+                daArea.map { (id, nome) ->
+                    async {
+                        val resp = chamar { RetrofitFactory().getProfissionalService().buscarProfissionais(token, nome.take(100)) }
+                        resp.corpo.listaEm("profissional").firstNotNullOfOrNull { elem ->
+                            try {
+                                val obj = elem.asJsonObject
+                                if (obj.num("id") != id) null
+                                else ProfissionalBuscaUi(
+                                    id = id,
+                                    nome = obj.txt("nome_completo") ?: nome,
+                                    especialidades = obj.txt("especialidades"),
+                                    crp = obj.txt("crp")
+                                )
+                            } catch (_: Exception) {
+                                null
+                            }
+                        }
+                    }
+                }.map { it.await() }
+            }.filterNotNull().sortedBy { it.nome }
+
+            state = state.copy(buscandoArea = false, areaFeita = true, resultadosArea = confirmados)
         }
     }
 

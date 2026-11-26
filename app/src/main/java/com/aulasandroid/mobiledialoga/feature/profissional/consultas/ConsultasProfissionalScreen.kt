@@ -41,6 +41,7 @@ import com.aulasandroid.mobiledialoga.feature.vinculos.components.RotuloSecao
 import com.aulasandroid.mobiledialoga.ui.theme.CorErro
 import com.aulasandroid.mobiledialoga.ui.theme.CorFundo
 import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
+import com.aulasandroid.mobiledialoga.components.fundoPagina
 
 /**
  * Agenda do profissional (protótipo "Agenda - Profissional"):
@@ -72,7 +73,7 @@ fun ConsultasProfissionalScreen(
     }
     val toast = estado.toast ?: avisoDisponibilidade
 
-    Box(modifier = modifier.fillMaxSize().background(CorFundo)) {
+    Box(modifier = modifier.fillMaxSize().fundoPagina()) {
         Column(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier

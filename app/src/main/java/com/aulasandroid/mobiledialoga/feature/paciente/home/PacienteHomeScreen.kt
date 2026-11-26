@@ -44,17 +44,22 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.aulasandroid.mobiledialoga.ui.theme.corTema
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
+import com.aulasandroid.mobiledialoga.components.fundoPagina
+import com.aulasandroid.mobiledialoga.components.fundoDegrade
+import com.aulasandroid.mobiledialoga.ui.theme.BrushBotao
 
-private val FundoTela = Color(0xFFF7F4FC)
-private val RoxoEscuro = Color(0xFF2D1B45)
-private val RoxoClaro = Color(0xFFF3EDF9)
-private val Roxo = Color(0xFF7B4FA6)
-private val Verde = Color(0xFF059669)
-private val Vermelho = Color(0xFFDC2626)
-private val Azul = Color(0xFF3B82F6)
-private val Laranja = Color(0xFFF59E0B)
-private val Divisor = Color(0xFFEFEAF6)
-private val CinzaTexto = Color(0xFF8A8A99)
+private val FundoTela: Color get() = corTema(0xFFF7F4FC)
+private val RoxoEscuro: Color get() = corTema(0xFF2D1B45)
+private val RoxoClaro: Color get() = corTema(0xFFF3EDF9)
+private val Roxo: Color get() = corTema(0xFF7B4FA6)
+private val Verde: Color get() = corTema(0xFF059669)
+private val Vermelho: Color get() = corTema(0xFFDC2626)
+private val Azul: Color get() = corTema(0xFF3B82F6)
+private val Laranja: Color get() = corTema(0xFFF59E0B)
+private val Divisor: Color get() = corTema(0xFFEFEAF6)
+private val CinzaTexto: Color get() = corTema(0xFF8A8A99)
 
 @Composable
 fun PacienteHomeScreen(
@@ -65,14 +70,14 @@ fun PacienteHomeScreen(
     val authState = useAuth()
     val state = viewModel.state
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(authState.auth?.token) {
         viewModel.carregarDados(authState)
     }
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(FundoTela)
+            .fundoPagina()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -91,7 +96,7 @@ fun PacienteHomeScreen(
 
         SonoSemanaSection(state.sonoSemana)
 
-        EstatisticasGrid(state.estatisticas)
+        EstatisticasGrid(state.estatisticas, onNavigate)
 
         MedicamentosSection(
             medicamentos = state.medicamentosHoje,
@@ -115,18 +120,18 @@ fun PacienteHomeScreen(
 // ---------------------------------------------------------------- blocos base
 
 @Composable
-private fun CardSecao(content: @Composable ColumnScope.() -> Unit) {
+private fun CardSecao(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = CorSuperficie),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         content = content
     )
 }
 
 @Composable
-private fun CabecalhoSecao(icone: Painter, titulo: String, acao: String, onAcao: () -> Unit) {
+private fun CabecalhoSecao(icone: Painter, titulo: String, acao: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -139,7 +144,7 @@ private fun CabecalhoSecao(icone: Painter, titulo: String, acao: String, onAcao:
             Spacer(modifier = Modifier.width(8.dp))
             Text(text = titulo, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = RoxoEscuro)
         }
-        Row(modifier = Modifier.clickable(onClick = onAcao), verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Text(text = acao, fontSize = 12.sp, color = CorPrimaria, fontWeight = FontWeight.SemiBold)
             Icon(
                 Icons.AutoMirrored.Filled.KeyboardArrowRight, null,
@@ -173,7 +178,7 @@ private fun HeaderSection(nome: String) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFFE4D8F3), Color(0xFFFAC3C6))))
+            .background(Brush.linearGradient(listOf(corTema(0xFFE4D8F3), corTema(0xFFFAC3C6))))
             .padding(horizontal = 20.dp, vertical = 22.dp)
     ) {
         Text(text = dataAtual, fontSize = 14.sp, color = Roxo, fontWeight = FontWeight.SemiBold)
@@ -219,8 +224,8 @@ private fun IndicadoresHojeSection(indicadores: IndicadoresHoje?, onRegistrarCli
                         onClick = onRegistrarClick,
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
                         shape = RoundedCornerShape(20.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = CorPrimaria),
-                        modifier = Modifier.height(36.dp)
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+                        modifier = Modifier.height(36.dp).fundoDegrade(BrushBotao, RoundedCornerShape(20.dp))
                     ) {
                         Text(text = "😊", fontSize = 12.sp)
                         Spacer(modifier = Modifier.width(6.dp))
@@ -329,12 +334,12 @@ private fun SonoSemanaSection(sono: List<SonoDia>) {
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            if (sono.size < 2) {
+            if (sono.isEmpty()) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(120.dp)
-                        .background(Color(0xFFF9F7FD), RoundedCornerShape(8.dp)),
+                        .background(corTema(0xFFF9F7FD), RoundedCornerShape(8.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(text = "Registre seu humor por alguns dias para ver o gráfico", fontSize = 12.sp, color = CorSecundaria)
@@ -385,13 +390,13 @@ private fun SonoChart(dados: List<SonoDia>) {
         val minY = 4.0
         val maxY = 10.0
 
-        fun px(i: Int) = esq + larguraUtil * i / (n - 1)
+        fun px(i: Int) = esq + if (n == 1) larguraUtil / 2 else larguraUtil * i / (n - 1)
         fun py(v: Double) = topo + alturaUtil * (1f - ((v.coerceIn(minY, maxY) - minY) / (maxY - minY)).toFloat())
 
         // grade + rótulos do eixo Y
         listOf(4, 6, 8, 10).forEach { h ->
             val y = py(h.toDouble())
-            drawLine(Color(0xFFEDE7F6), Offset(esq, y), Offset(size.width - dir, y), 1.dp.toPx())
+            drawLine(corTema(0xFFEDE7F6), Offset(esq, y), Offset(size.width - dir, y), 1.dp.toPx())
             val t = measurer.measure("${h}h", estiloEixo)
             drawText(t, topLeft = Offset(esq - 8.dp.toPx() - t.size.width, y - t.size.height / 2f))
         }
@@ -399,7 +404,7 @@ private fun SonoChart(dados: List<SonoDia>) {
         // linha ideal (7h)
         val yIdeal = py(7.0)
         drawLine(
-            color = Color(0xFFB9A3D6),
+            color = corTema(0xFFB9A3D6),
             start = Offset(esq, yIdeal),
             end = Offset(size.width - dir, yIdeal),
             strokeWidth = 1.dp.toPx(),
@@ -441,7 +446,7 @@ private fun SonoChart(dados: List<SonoDia>) {
             val cor = if (!hoje && d.horas < 7.0) Vermelho else Roxo
 
             if (hoje) drawCircle(Roxo.copy(alpha = 0.25f), 11.dp.toPx(), centro)
-            drawCircle(Color.White, (if (hoje) 8f else 6f).dp.toPx(), centro)
+            drawCircle(CorSuperficie, (if (hoje) 8f else 6f).dp.toPx(), centro)
             drawCircle(cor, (if (hoje) 6f else 4.5f).dp.toPx(), centro)
 
             val tv = measurer.measure(formatarHoras(d.horas), if (hoje) estiloHoje else estiloValor)
@@ -458,15 +463,15 @@ private fun SonoChart(dados: List<SonoDia>) {
 // ---------------------------------------------------------------- estatísticas
 
 @Composable
-private fun EstatisticasGrid(e: EstatisticasGerais) {
+private fun EstatisticasGrid(e: EstatisticasGerais, onNavigate: (PacienteSubRota) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatCard("Tratamentos ativos", e.tratamentosAtivos, painterResource(R.drawable.ic_sidebar_tratamentos), CorPrimaria, RoxoClaro, Modifier.weight(1f))
-            StatCard("Próximas consultas", e.proximasConsultas, painterResource(R.drawable.ic_sidebar_agenda), Azul, Color(0xFFEAF2FF), Modifier.weight(1f))
+            StatCard("Tratamentos ativos", e.tratamentosAtivos, painterResource(R.drawable.ic_sidebar_tratamentos), CorPrimaria, RoxoClaro, Modifier.weight(1f)) { onNavigate(PacienteSubRota.TRATAMENTO) }
+            StatCard("Próximas consultas", e.proximasConsultas, painterResource(R.drawable.ic_sidebar_agenda), Azul, corTema(0xFFEAF2FF), Modifier.weight(1f)) { onNavigate(PacienteSubRota.AGENDA) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatCard("Tarefas pendentes", e.tarefasPendentes, painterResource(R.drawable.ic_sidebar_tarefas), Verde, Color(0xFFE6F6EF), Modifier.weight(1f))
-            StatCard("Profissionais", e.profissionais, painterResource(R.drawable.ic_sidebar_profissionais), Laranja, Color(0xFFFFF3DC), Modifier.weight(1f))
+            StatCard("Tarefas pendentes", e.tarefasPendentes, painterResource(R.drawable.ic_sidebar_tarefas), Verde, corTema(0xFFE6F6EF), Modifier.weight(1f)) { onNavigate(PacienteSubRota.TAREFAS) }
+            StatCard("Profissionais", e.profissionais, painterResource(R.drawable.ic_sidebar_profissionais), Laranja, corTema(0xFFFFF3DC), Modifier.weight(1f)) { onNavigate(PacienteSubRota.PROFISSIONAIS) }
         }
     }
 }
@@ -474,12 +479,14 @@ private fun EstatisticasGrid(e: EstatisticasGerais) {
 @Composable
 private fun StatCard(
     label: String, valor: Int, icone: Painter,
-    corIcone: Color, fundoIcone: Color, modifier: Modifier = Modifier
+    corIcone: Color, fundoIcone: Color, modifier: Modifier = Modifier,
+    onClick: () -> Unit
 ) {
     Card(
+        onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = CorSuperficie),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -500,8 +507,8 @@ private fun StatCard(
 
 @Composable
 private fun MedicamentosSection(medicamentos: List<MedicamentoDashboard>, onVerTodosClick: () -> Unit) {
-    CardSecao {
-        CabecalhoSecao(painterResource(R.drawable.ic_sidebar_tratamentos), "Medicamentos de hoje", "Ver todos", onVerTodosClick)
+    CardSecao(Modifier.clickable(onClick = onVerTodosClick)) {
+        CabecalhoSecao(painterResource(R.drawable.ic_sidebar_tratamentos), "Medicamentos de hoje", "Ver todos")
         if (medicamentos.isEmpty()) TextoVazio("Nenhum medicamento para hoje")
         medicamentos.forEachIndexed { i, med ->
             if (i > 0) HorizontalDivider(color = Divisor)
@@ -539,8 +546,8 @@ private fun MedicamentoItem(med: MedicamentoDashboard) {
 
 @Composable
 private fun ConsultasSection(consultas: List<ConsultaDashboard>, onAgendaClick: () -> Unit) {
-    CardSecao {
-        CabecalhoSecao(painterResource(R.drawable.ic_sidebar_agenda), "Próximas consultas", "Agenda", onAgendaClick)
+    CardSecao(Modifier.clickable(onClick = onAgendaClick)) {
+        CabecalhoSecao(painterResource(R.drawable.ic_sidebar_agenda), "Próximas consultas", "Agenda")
         if (consultas.isEmpty()) TextoVazio("Nenhuma consulta agendada")
         consultas.forEachIndexed { i, c ->
             if (i > 0) HorizontalDivider(color = Divisor)
@@ -598,8 +605,8 @@ private fun ConsultaItem(consulta: ConsultaDashboard) {
 
 @Composable
 private fun TarefasSection(tarefas: List<TarefaDashboard>, onVerTodasClick: () -> Unit) {
-    CardSecao {
-        CabecalhoSecao(painterResource(R.drawable.ic_sidebar_tarefas), "Tarefas recentes", "Ver todas", onVerTodasClick)
+    CardSecao(Modifier.clickable(onClick = onVerTodasClick)) {
+        CabecalhoSecao(painterResource(R.drawable.ic_sidebar_tarefas), "Tarefas recentes", "Ver todas")
         if (tarefas.isEmpty()) TextoVazio("Nenhuma tarefa por enquanto")
         tarefas.forEachIndexed { i, t ->
             if (i > 0) HorizontalDivider(color = Divisor)

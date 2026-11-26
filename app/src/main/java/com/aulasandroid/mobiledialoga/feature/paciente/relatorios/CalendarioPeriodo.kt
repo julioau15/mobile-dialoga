@@ -29,22 +29,23 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.aulasandroid.mobiledialoga.ui.theme.corTema
 
 /** Paleta da tela de relatórios (mesmos valores do dashboard do paciente). */
 internal object CoresRelatorio {
-    val Fundo = Color(0xFFF7F4FC)
-    val RoxoEscuro = Color(0xFF2D1B45)
-    val RoxoClaro = Color(0xFFF3EDF9)
-    val RoxoPeriodo = Color(0xFFE3D5F0)
-    val Roxo = Color(0xFF7B4FA6)
-    val Verde = Color(0xFF059669)
-    val Vermelho = Color(0xFFDC2626)
-    val Azul = Color(0xFF3B82F6)
-    val Laranja = Color(0xFFD97706)
-    val LaranjaClaro = Color(0xFFFFF7E0)
-    val Divisor = Color(0xFFEFEAF6)
-    val Cinza = Color(0xFF8A8A99)
-    val Texto2 = Color(0xFF4A4458)
+    val Fundo: Color get() = corTema(0xFFF7F4FC)
+    val RoxoEscuro: Color get() = corTema(0xFF2D1B45)
+    val RoxoClaro: Color get() = corTema(0xFFF3EDF9)
+    val RoxoPeriodo: Color get() = corTema(0xFFE3D5F0)
+    val Roxo: Color get() = corTema(0xFF7B4FA6)
+    val Verde: Color get() = corTema(0xFF059669)
+    val Vermelho: Color get() = corTema(0xFFDC2626)
+    val Azul: Color get() = corTema(0xFF3B82F6)
+    val Laranja: Color get() = corTema(0xFFD97706)
+    val LaranjaClaro: Color get() = corTema(0xFFFFF7E0)
+    val Divisor: Color get() = corTema(0xFFEFEAF6)
+    val Cinza: Color get() = corTema(0xFF8A8A99)
+    val Texto2: Color get() = corTema(0xFF4A4458)
 }
 
 private val DIAS_SEMANA = listOf("D", "S", "T", "Q", "Q", "S", "S")

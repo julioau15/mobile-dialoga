@@ -48,7 +48,7 @@ fun LoginForm(
             modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
         DialogaPasswordField(
             rotulo = "Senha",
@@ -59,7 +59,7 @@ fun LoginForm(
             modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         Text(
             text = "Esqueceu sua senha?",
@@ -69,7 +69,7 @@ fun LoginForm(
             modifier = Modifier.clickable(onClick = onEsqueciSenha)
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
         DialogaButton(
             texto = "Entrar",
@@ -79,7 +79,7 @@ fun LoginForm(
             modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             HorizontalDivider(modifier = Modifier.weight(1f), color = CorSecundaria.copy(alpha = 0.6f))
@@ -92,7 +92,7 @@ fun LoginForm(
             HorizontalDivider(modifier = Modifier.weight(1f), color = CorSecundaria.copy(alpha = 0.6f))
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         DialogaOutlinedButton(
             texto = "Continuar com Google",

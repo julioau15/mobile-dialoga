@@ -22,6 +22,7 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorBordaCard
 import com.aulasandroid.mobiledialoga.ui.theme.CorBranco
 import com.aulasandroid.mobiledialoga.ui.theme.CorErro
 import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
 
 // Card branco das telas da Agenda (calendário, "dia selecionado" e "próximas consultas")
 @Composable
@@ -31,7 +32,7 @@ fun CardAgenda(
 ) {
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = CorBranco),
+        colors = CardDefaults.cardColors(containerColor = CorSuperficie),
         border = BorderStroke(1.dp, CorBordaCard),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = modifier.fillMaxWidth()

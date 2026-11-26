@@ -54,6 +54,12 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorPrimaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
 import com.aulasandroid.mobiledialoga.ui.theme.MobileDialogaTheme
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
+import com.aulasandroid.mobiledialoga.components.fundoPagina
+import com.aulasandroid.mobiledialoga.components.filtroImagemTema
+import com.aulasandroid.mobiledialoga.components.fundoDegrade
+import com.aulasandroid.mobiledialoga.ui.theme.BrushBotao
+import androidx.compose.ui.graphics.Color
 
 
 /**
@@ -68,8 +74,8 @@ fun LoginScreen() {
     val camposCores = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = CorPrimaria,
         unfocusedBorderColor = CorBorda,
-        focusedContainerColor = CorBranco,
-        unfocusedContainerColor = CorBranco,
+        focusedContainerColor = CorSuperficie,
+        unfocusedContainerColor = CorSuperficie,
         focusedTextColor = CorTexto,
         unfocusedTextColor = CorTexto,
         cursorColor = CorPrimaria,
@@ -84,7 +90,7 @@ fun LoginScreen() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(CorFundoLogin)
+            .fundoPagina()
             .systemBarsPadding()
     ) {
         // ---------- Conteúdo principal (rolável) ----------
@@ -103,7 +109,8 @@ fun LoginScreen() {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(80.dp),
-                contentScale = ContentScale.Fit
+                contentScale = ContentScale.Fit,
+                colorFilter = filtroImagemTema()
             )
 
             Spacer(Modifier.height(44.dp))
@@ -189,9 +196,9 @@ fun LoginScreen() {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(44.dp)
-                    .shadow(4.dp, RoundedCornerShape(10.dp), ambientColor = CorPrimaria, spotColor = CorPrimaria),
+                    .shadow(4.dp, RoundedCornerShape(10.dp), ambientColor = CorPrimaria, spotColor = CorPrimaria).fundoDegrade(BrushBotao, RoundedCornerShape(10.dp)),
                 shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = CorPrimaria, contentColor = CorBranco)
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = CorBranco)
             ) {
                 Text("Entrar", fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
@@ -223,7 +230,7 @@ fun LoginScreen() {
                     .height(44.dp),
                 shape = RoundedCornerShape(10.dp),
                 border = BorderStroke(1.dp, CorPrimaria),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = CorBranco, contentColor = CorPrimaria)
+                colors = ButtonDefaults.outlinedButtonColors(containerColor = CorSuperficie, contentColor = CorPrimaria)
             ) {
                 Image(
                     painter = painterResource(R.drawable.ic_google),

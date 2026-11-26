@@ -19,6 +19,9 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorBranco
 import com.aulasandroid.mobiledialoga.ui.theme.CorPrimaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
+import com.aulasandroid.mobiledialoga.components.fundoDegrade
+import com.aulasandroid.mobiledialoga.ui.theme.BrushBotao
+import androidx.compose.ui.graphics.Color
 
 private val FormatoBotaoNovaConsulta = RoundedCornerShape(12.dp)
 
@@ -41,11 +44,11 @@ fun CabecalhoAgenda(
         Button(
             onClick = onNovaConsulta,
             shape = FormatoBotaoNovaConsulta,
-            colors = ButtonDefaults.buttonColors(containerColor = CorPrimaria, contentColor = CorBranco),
+            colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = CorBranco),
             contentPadding = PaddingValues(horizontal = 16.dp),
             modifier = Modifier
                 .height(44.dp)
-                .shadow(4.dp, FormatoBotaoNovaConsulta, ambientColor = CorPrimaria, spotColor = CorPrimaria)
+                .shadow(4.dp, FormatoBotaoNovaConsulta, ambientColor = CorPrimaria, spotColor = CorPrimaria).fundoDegrade(BrushBotao, FormatoBotaoNovaConsulta)
         ) {
             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))

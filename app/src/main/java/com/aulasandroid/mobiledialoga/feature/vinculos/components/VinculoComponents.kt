@@ -50,15 +50,17 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
+import com.aulasandroid.mobiledialoga.ui.theme.corTema
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
 
-val CorLinhaSuave = Color(0xFFEDE9F5)
-val CorAvatarFundo = Color(0xFFE4DAF3)
-val CorChipVerdeFundo = Color(0xFFDCF5E6)
-val CorChipVerdeTexto = Color(0xFF16A34A)
-val CorChipCinzaFundo = Color(0xFFEFEDF3)
-val CorChipAmareloFundo = Color(0xFFFEF3C7)
-val CorChipAmareloTexto = Color(0xFFB45309)
-val CorPerigo = Color(0xFFDC2626)
+val CorLinhaSuave: Color get() = corTema(0xFFEDE9F5)
+val CorAvatarFundo: Color get() = corTema(0xFFE4DAF3)
+val CorChipVerdeFundo: Color get() = corTema(0xFFDCF5E6)
+val CorChipVerdeTexto: Color get() = corTema(0xFF16A34A)
+val CorChipCinzaFundo: Color get() = corTema(0xFFEFEDF3)
+val CorChipAmareloFundo: Color get() = corTema(0xFFFEF3C7)
+val CorChipAmareloTexto: Color get() = corTema(0xFFB45309)
+val CorPerigo: Color get() = corTema(0xFFDC2626)
 
 // ---------------------------------------------------------------------------
 // Peças visuais
@@ -132,8 +134,8 @@ fun CampoBusca(
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = CorPrimaria,
             unfocusedBorderColor = CorBorda,
-            focusedContainerColor = CorBranco,
-            unfocusedContainerColor = CorBranco,
+            focusedContainerColor = CorSuperficie,
+            unfocusedContainerColor = CorSuperficie,
             focusedTextColor = CorTexto,
             unfocusedTextColor = CorTexto,
             cursorColor = CorPrimaria,
@@ -167,7 +169,7 @@ fun ModalDialoga(
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp, vertical = 24.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .background(CorBranco)
+                .background(CorSuperficie)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
@@ -213,7 +215,7 @@ fun BotaoModalSecundario(texto: String, onClick: () -> Unit, habilitado: Boolean
         enabled = habilitado,
         shape = RoundedCornerShape(10.dp),
         border = BorderStroke(1.dp, CorLinhaSuave),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = CorTexto, containerColor = CorBranco)
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = CorTexto, containerColor = CorSuperficie)
     ) {
         Text(text = texto, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
     }

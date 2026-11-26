@@ -25,6 +25,9 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorBorda
 import com.aulasandroid.mobiledialoga.ui.theme.CorBranco
 import com.aulasandroid.mobiledialoga.ui.theme.CorPrimaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
+import com.aulasandroid.mobiledialoga.ui.theme.corTema
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
+import com.aulasandroid.mobiledialoga.ui.theme.BrushBotao
 
 
 private val FormatoBotao = RoundedCornerShape(12.dp)
@@ -43,14 +46,16 @@ fun DialogaButton(
         enabled = enabled && !isLoading,
         shape = FormatoBotao,
         colors = ButtonDefaults.buttonColors(
-            containerColor = CorPrimaria,
+            containerColor = Color.Transparent,
             contentColor = CorBranco,
-            disabledContainerColor = Color(0xFFE8E1F2),
+            // desabilitado de verdade: cor sólida; carregando: mantém o degradê
+            disabledContainerColor = if (enabled) Color.Transparent else corTema(0xFFE8E1F2),
             disabledContentColor = CorPrimaria.copy(alpha = 0.7f)
         ),
         modifier = modifier
             .height(46.dp)
             .shadow(if (enabled && !isLoading) 4.dp else 0.dp, FormatoBotao, ambientColor = CorPrimaria, spotColor = CorPrimaria)
+            .then(if (enabled) Modifier.fundoDegrade(BrushBotao, FormatoBotao) else Modifier)
     ) {
         if (isLoading) {
             CircularProgressIndicator(
@@ -82,9 +87,9 @@ fun DialogaOutlinedButton(
         shape = FormatoBotao,
         border = BorderStroke(1.dp, corBorda),
         colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = CorBranco,
+            containerColor = CorSuperficie,
             contentColor = corConteudo,
-            disabledContainerColor = Color(0xFFF5F5F5),
+            disabledContainerColor = corTema(0xFFF5F5F5),
             disabledContentColor = corConteudo.copy(alpha = 0.5f)
         ),
         modifier = modifier.height(46.dp)

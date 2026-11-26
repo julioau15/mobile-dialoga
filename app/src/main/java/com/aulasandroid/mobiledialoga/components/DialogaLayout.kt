@@ -32,6 +32,8 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorFundo
 import com.aulasandroid.mobiledialoga.ui.theme.CorPrimaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
 import kotlinx.coroutines.launch
+import com.aulasandroid.mobiledialoga.ui.theme.corTema
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
 
 data class DialogaMenuItem(
     val id: String,
@@ -47,9 +49,9 @@ private fun BolinhaAviso(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .size(10.dp)
-            .background(Color.White, CircleShape)
+            .background(CorSuperficie, CircleShape)
             .padding(1.5.dp)
-            .background(Color(0xFFE5484D), CircleShape)
+            .background(corTema(0xFFE5484D), CircleShape)
     )
 }
 
@@ -81,7 +83,7 @@ fun DialogaLayout(
         scrimColor = Color.Black.copy(alpha = 0.35f),
         drawerContent = {
             ModalDrawerSheet(
-                drawerContainerColor = CorBranco,
+                drawerContainerColor = CorSuperficie,
                 modifier = Modifier
                     .width(310.dp)
                     .fillMaxHeight(),
@@ -107,12 +109,12 @@ fun DialogaLayout(
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = "Fechar menu",
-                                tint = Color(0xFF6B5A7D)
+                                tint = corTema(0xFF6B5A7D)
                             )
                         }
                     }
 
-                    HorizontalDivider(color = Color(0xFFEEEEEE))
+                    HorizontalDivider(color = corTema(0xFFEEEEEE))
 
                     // 2. Avatar e Nome do Usuário (Carrega Imagem se houver; senão desenha círculo com Iniciais)
                     Column(
@@ -134,7 +136,7 @@ fun DialogaLayout(
                             Box(
                                 modifier = Modifier
                                     .size(64.dp)
-                                    .background(Color(0xFFE8DDFA), CircleShape),
+                                    .background(corTema(0xFFE8DDFA), CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
@@ -156,7 +158,7 @@ fun DialogaLayout(
                         )
                     }
 
-                    HorizontalDivider(color = Color(0xFFEEEEEE))
+                    HorizontalDivider(color = corTema(0xFFEEEEEE))
 
                     // 3. Lista de Itens do Menu
                     Column(
@@ -204,8 +206,8 @@ fun DialogaLayout(
                                     selectedIconColor = Color.White,
                                     selectedTextColor = Color.White,
                                     unselectedContainerColor = Color.Transparent,
-                                    unselectedIconColor = Color(0xFF6B5A7D),
-                                    unselectedTextColor = Color(0xFF4A3B5C)
+                                    unselectedIconColor = corTema(0xFF6B5A7D),
+                                    unselectedTextColor = corTema(0xFF4A3B5C)
                                 ),
                                 shape = RoundedCornerShape(16.dp),
                                 modifier = Modifier.padding(vertical = 3.dp)
@@ -213,7 +215,7 @@ fun DialogaLayout(
                         }
                     }
 
-                    HorizontalDivider(color = Color(0xFFEEEEEE))
+                    HorizontalDivider(color = corTema(0xFFEEEEEE))
 
                     // 4. Rodapé - Botão "Sair da conta"
                     Row(
@@ -229,7 +231,7 @@ fun DialogaLayout(
                         Icon(
                             painter = painterResource(R.drawable.ic_sidebar_sair),
                             contentDescription = "Sair da conta",
-                            tint = Color(0xFF6B5A7D),
+                            tint = corTema(0xFF6B5A7D),
                             modifier = Modifier.size(22.dp)
                         )
                         Spacer(modifier = Modifier.width(16.dp))
@@ -237,7 +239,7 @@ fun DialogaLayout(
                             text = "Sair da conta",
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Medium,
-                            color = Color(0xFF4A3B5C)
+                            color = corTema(0xFF4A3B5C)
                         )
                     }
                 }
@@ -250,6 +252,7 @@ fun DialogaLayout(
                 .blur(blurRadius)
         ) {
             Scaffold(
+                modifier = Modifier.fundoPagina(),
                 topBar = {
                     CenterAlignedTopAppBar(
                         title = {
@@ -275,6 +278,7 @@ fun DialogaLayout(
                             }
                         },
                         actions = {
+                            BotaoTema()
                             IconButton(onClick = { onSelecionarItem("notificacoes") }) {
                                 Box {
                                     Icon(
@@ -289,11 +293,11 @@ fun DialogaLayout(
                             }
                         },
                         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                            containerColor = CorBranco
+                            containerColor = CorSuperficie
                         )
                     )
                 },
-                containerColor = CorFundo,
+                containerColor = Color.Transparent,
                 content = content
             )
         }

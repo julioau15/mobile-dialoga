@@ -18,13 +18,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.aulasandroid.mobiledialoga.ui.theme.CorFundo
+import com.aulasandroid.mobiledialoga.components.fundoPagina
+import com.aulasandroid.mobiledialoga.components.BotaoTema
 
 @Composable
 fun AuthLayout(content: @Composable ColumnScope.() -> Unit) {
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(CorFundo)
+            .fundoPagina()
             .systemBarsPadding()
             .imePadding()
     ) {
@@ -42,5 +44,8 @@ fun AuthLayout(content: @Composable ColumnScope.() -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             content = content
         )
+
+        // alternar claro/escuro nas telas de login e cadastro
+        BotaoTema(modifier = Modifier.align(Alignment.TopEnd))
     }
 }

@@ -32,6 +32,7 @@ import com.aulasandroid.mobiledialoga.feature.profissional.tarefas.model.formata
 import com.aulasandroid.mobiledialoga.ui.theme.CorPrimaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
+import com.aulasandroid.mobiledialoga.ui.theme.corTema
 
 /** Tela "Tarefas": abas Enviadas / Rascunhos. */
 @Composable
@@ -133,7 +134,7 @@ private fun CartaoTarefa(
                     Icon(Icons.Default.Edit, contentDescription = "Editar rascunho", tint = CorSecundaria, modifier = Modifier.size(18.dp))
                 }
                 IconButton(onClick = onExcluir, modifier = Modifier.size(34.dp)) {
-                    Icon(Icons.Default.Delete, contentDescription = "Excluir rascunho", tint = Color(0xFFDC2626), modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.Delete, contentDescription = "Excluir rascunho", tint = corTema(0xFFDC2626), modifier = Modifier.size(18.dp))
                 }
             }
         }

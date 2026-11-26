@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Locale
 import kotlin.math.ceil
+import com.aulasandroid.mobiledialoga.ui.theme.corTema
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
 
 internal fun formatarMedia(v: Double): String = String.format(Locale.US, "%.1f", v)
 internal fun formatarHorasSono(v: Double): String = String.format(Locale.US, "%.1fh", v)
@@ -122,7 +124,7 @@ fun GraficoSono(pontos: List<SonoPonto>, resumo: ResumoSono?, modifier: Modifier
             Box(
                 modifier = Modifier
                     .fillMaxWidth().height(120.dp)
-                    .background(Color(0xFFF9F7FD), RoundedCornerShape(8.dp)),
+                    .background(corTema(0xFFF9F7FD), RoundedCornerShape(8.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -160,7 +162,7 @@ private fun LinhaSono(pontos: List<SonoPonto>) {
         // grade e rótulos do eixo Y
         listOf(0, 6, 12, 18, 24).forEach { h ->
             val y = py(h.toDouble())
-            drawLine(Color(0xFFEDE7F6), Offset(esq, y), Offset(size.width - dir, y), 1.dp.toPx())
+            drawLine(corTema(0xFFEDE7F6), Offset(esq, y), Offset(size.width - dir, y), 1.dp.toPx())
             val t = medidor.measure("${h}h", estiloEixo)
             drawText(t, topLeft = Offset(esq - 6.dp.toPx() - t.size.width, y - t.size.height / 2f))
         }
@@ -197,7 +199,7 @@ private fun LinhaSono(pontos: List<SonoPonto>) {
         val passo = ceil(n / 6.0).toInt().coerceAtLeast(1)
         pontos.forEachIndexed { i, p ->
             val centro = Offset(px(i), py(p.horas))
-            drawCircle(Color.White, 5.5f.dp.toPx(), centro)
+            drawCircle(CorSuperficie, 5.5f.dp.toPx(), centro)
             drawCircle(CoresRelatorio.Roxo, 4f.dp.toPx(), centro)
 
             if (i % passo == 0 || i == n - 1) {

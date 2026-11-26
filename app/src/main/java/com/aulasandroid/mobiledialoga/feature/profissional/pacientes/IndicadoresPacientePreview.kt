@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import com.aulasandroid.mobiledialoga.feature.paciente.home.RegistroHumorApi
 import com.aulasandroid.mobiledialoga.feature.paciente.relatorios.DatasRelatorio
 import com.aulasandroid.mobiledialoga.feature.profissional.tarefas.TarefasProfissionalUiState
+import com.aulasandroid.mobiledialoga.ui.theme.corTema
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 1450)
 @Composable
@@ -28,7 +29,7 @@ private fun IndicadoresPacientePreview() {
         RegistroHumorApi(DatasRelatorio.hoje(), "Calmo", "Média", "Bem", 7.5, "Positivos", "Consulta com o profissional. Boa conversa sobre metas da semana.")
     )
     Column(
-        Modifier.fillMaxSize().background(Color(0xFFF5F0FF)).padding(16.dp),
+        Modifier.fillMaxSize().background(corTema(0xFFF5F0FF)).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         AbaIndicadores(

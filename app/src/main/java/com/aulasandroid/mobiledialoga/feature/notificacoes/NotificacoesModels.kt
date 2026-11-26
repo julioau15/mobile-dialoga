@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
+import com.aulasandroid.mobiledialoga.ui.theme.corTema
 
 enum class PerfilNotificacao { PACIENTE, PROFISSIONAL }
 
@@ -22,15 +23,20 @@ data class NotificacaoItem(
 /** Visual de cada tipo de notificação (emoji, rótulo do chip e cores), igual ao protótipo. */
 enum class CategoriaVisual(
     val emoji: String,
-    val corIcone: Color,
-    val corChip: Color,
-    val corTextoChip: Color
+    private val iconeClaro: Long,
+    private val chipClaro: Long,
+    private val textoChipClaro: Long
 ) {
-    TAREFA("✅", Color(0xFFF0E9F9), Color(0xFFEFE6F8), Color(0xFF6B4A93)),
-    AGENDA("📅", Color(0xFFEAF2FF), Color(0xFFE3EEFD), Color(0xFF3B6BA5)),
-    TRATAMENTO("💊", Color(0xFFFFF6DD), Color(0xFFFFF1CC), Color(0xFF8A6A12)),
-    PESSOA("🩺", Color(0xFFE8F7EF), Color(0xFFDDF3E7), Color(0xFF2F7A52)),
-    SISTEMA("🔔", Color(0xFFF0EEF4), Color(0xFFEAE7F0), Color(0xFF5E5870))
+    TAREFA("✅", 0xFFF0E9F9, 0xFFEFE6F8, 0xFF6B4A93),
+    AGENDA("📅", 0xFFEAF2FF, 0xFFE3EEFD, 0xFF3B6BA5),
+    TRATAMENTO("💊", 0xFFFFF6DD, 0xFFFFF1CC, 0xFF8A6A12),
+    PESSOA("🩺", 0xFFE8F7EF, 0xFFDDF3E7, 0xFF2F7A52),
+    SISTEMA("🔔", 0xFFF0EEF4, 0xFFEAE7F0, 0xFF5E5870);
+
+    // calculadas na hora de usar, para acompanhar o tema claro/escuro
+    val corIcone: Color get() = corTema(iconeClaro)
+    val corChip: Color get() = corTema(chipClaro)
+    val corTextoChip: Color get() = corTema(textoChipClaro)
 }
 
 // ids de tbl_categoria no script-inserts.sql:

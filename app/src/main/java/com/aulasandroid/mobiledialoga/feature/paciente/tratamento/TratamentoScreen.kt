@@ -70,20 +70,25 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aulasandroid.mobiledialoga.data.useAuth
 import com.aulasandroid.mobiledialoga.core.notification.LembreteDoseScheduler
 import com.aulasandroid.mobiledialoga.ui.theme.CorPrimaria
+import com.aulasandroid.mobiledialoga.ui.theme.corTema
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
+import com.aulasandroid.mobiledialoga.components.fundoPagina
+import com.aulasandroid.mobiledialoga.components.fundoDegrade
+import com.aulasandroid.mobiledialoga.ui.theme.BrushBotao
 
 private object Cores {
-    val Fundo = Color(0xFFF7F4FC)
-    val Escuro = Color(0xFF2D1B45)
-    val Claro = Color(0xFFF3EDF9)
-    val Chip = Color(0xFFE9E1F4)
-    val Roxo = Color(0xFF7B4FA6)
-    val Verde = Color(0xFF059669)
-    val VerdeClaro = Color(0xFFF0FBF4)
-    val Vermelho = Color(0xFFDC2626)
-    val Cinza = Color(0xFF8A8A99)
-    val Texto2 = Color(0xFF4A4458)
-    val Borda = Color(0xFFE4DFED)
-    val Divisor = Color(0xFFEFEAF6)
+    val Fundo: Color get() = corTema(0xFFF7F4FC)
+    val Escuro: Color get() = corTema(0xFF2D1B45)
+    val Claro: Color get() = corTema(0xFFF3EDF9)
+    val Chip: Color get() = corTema(0xFFE9E1F4)
+    val Roxo: Color get() = corTema(0xFF7B4FA6)
+    val Verde: Color get() = corTema(0xFF059669)
+    val VerdeClaro: Color get() = corTema(0xFFF0FBF4)
+    val Vermelho: Color get() = corTema(0xFFDC2626)
+    val Cinza: Color get() = corTema(0xFF8A8A99)
+    val Texto2: Color get() = corTema(0xFF4A4458)
+    val Borda: Color get() = corTema(0xFFE4DFED)
+    val Divisor: Color get() = corTema(0xFFEFEAF6)
 }
 
 @Composable
@@ -119,7 +124,7 @@ fun TratamentoScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Cores.Fundo)
+            .fundoPagina()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -148,9 +153,9 @@ fun TratamentoScreen(
             Button(
                 onClick = { editando = null; formAberto = true },
                 shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = CorPrimaria, contentColor = Color.White),
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = Color.White),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-                modifier = Modifier.height(40.dp)
+                modifier = Modifier.height(40.dp).fundoDegrade(BrushBotao, RoundedCornerShape(12.dp))
             ) {
                 Icon(Icons.Default.Add, null, tint = Color.White, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
@@ -173,7 +178,7 @@ fun TratamentoScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White)
+                colors = CardDefaults.cardColors(containerColor = CorSuperficie)
             ) {
                 Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("💊", fontSize = 32.sp)
@@ -216,7 +221,7 @@ fun TratamentoScreen(
     excluir?.let { t ->
         AlertDialog(
             onDismissRequest = { excluir = null },
-            containerColor = Color.White,
+            containerColor = CorSuperficie,
             shape = RoundedCornerShape(16.dp),
             title = { Text("Excluir tratamento", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Cores.Escuro) },
             text = {
@@ -257,7 +262,7 @@ private fun TratamentoCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = CorSuperficie),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -564,7 +569,8 @@ private fun FormularioTratamento(
                         onClick = { enviar(adicionarOutro = false) },
                         enabled = !salvando,
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = CorPrimaria, contentColor = Color.White)
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = Color.White),
+                        modifier = (if (!salvando) Modifier.fundoDegrade(BrushBotao, RoundedCornerShape(12.dp)) else Modifier)
                     ) {
                         if (salvando) CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = Color.White)
                         else Text("Salvar", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
@@ -603,8 +609,8 @@ private fun CampoTexto(
                 unfocusedTextColor = Cores.Escuro,
                 focusedBorderColor = CorPrimaria,
                 unfocusedBorderColor = Cores.Borda,
-                focusedContainerColor = Color.White,
-                unfocusedContainerColor = Color.White,
+                focusedContainerColor = CorSuperficie,
+                unfocusedContainerColor = CorSuperficie,
                 cursorColor = CorPrimaria,
                 focusedPlaceholderColor = Cores.Cinza,
                 unfocusedPlaceholderColor = Cores.Cinza

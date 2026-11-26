@@ -18,6 +18,7 @@ import com.aulasandroid.mobiledialoga.components.DialogaButton
 import com.aulasandroid.mobiledialoga.components.DialogaCard
 import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
+import com.aulasandroid.mobiledialoga.components.filtroImagemTema
 
 
 // Mostrado ao profissional depois de criar a conta
@@ -31,6 +32,7 @@ fun PerfilEmAnalise(
         Image(
             painter = painterResource(R.drawable.ilustracao_perfil_analise),
             contentDescription = null,
+            colorFilter = filtroImagemTema(),
             modifier = Modifier
                 .height(104.dp)
                 .align(Alignment.CenterHorizontally)

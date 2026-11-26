@@ -78,6 +78,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import retrofit2.Call
 import retrofit2.awaitResponse
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
+import com.aulasandroid.mobiledialoga.components.fundoDegrade
+import com.aulasandroid.mobiledialoga.ui.theme.BrushBotao
+import androidx.compose.ui.graphics.Color
 
 // Tela de Gerenciamento de Disponibilidade do Profissional.
 // Cada horário de atendimento vira consultas de 1 hora para o paciente escolher (o back divide a janela em horas cheias).
@@ -264,8 +268,8 @@ fun DisponibilidadeAba(
                 onClick = { viewModel.limparAviso(); adicionando = true },
                 shape = RoundedCornerShape(10.dp),
                 contentPadding = PaddingValues(horizontal = 12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = CorPrimaria, contentColor = CorBranco),
-                modifier = Modifier.height(38.dp)
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = CorBranco),
+                modifier = Modifier.height(38.dp).fundoDegrade(BrushBotao, RoundedCornerShape(10.dp))
             ) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(4.dp))
@@ -322,7 +326,7 @@ fun DisponibilidadeAba(
 private fun CardDisponibilidade(item: DisponibilidadeUi, removendo: Boolean, onRemover: () -> Unit) {
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = CorBranco,
+        color = CorSuperficie,
         border = BorderStroke(1.dp, CorBordaCard),
         shadowElevation = 2.dp,
         modifier = Modifier.fillMaxWidth()

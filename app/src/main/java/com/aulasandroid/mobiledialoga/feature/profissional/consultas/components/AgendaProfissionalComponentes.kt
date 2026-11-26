@@ -52,9 +52,13 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorPrimariaClara
 import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorSucesso
 import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
+import com.aulasandroid.mobiledialoga.ui.theme.corTema
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
+import com.aulasandroid.mobiledialoga.components.fundoDegrade
+import com.aulasandroid.mobiledialoga.ui.theme.BrushBotao
 
-private val CorFundoAbas = Color(0xFFE9E3F2)
-private val CorDiaDisponivel = Color(0xFFDDF3E8)
+private val CorFundoAbas: Color get() = corTema(0xFFE9E3F2)
+private val CorDiaDisponivel: Color get() = corTema(0xFFDDF3E8)
 
 // ---------------------------------------------------------------------------
 // Topo: título + "Nova consulta" e as abas "Eventos | Disponibilidade"
@@ -75,8 +79,8 @@ fun CabecalhoAgendaProfissional(onNovaConsulta: () -> Unit, modifier: Modifier =
             onClick = onNovaConsulta,
             shape = RoundedCornerShape(12.dp),
             contentPadding = PaddingValues(horizontal = 14.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = CorPrimaria, contentColor = CorBranco),
-            modifier = Modifier.height(44.dp)
+            colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = CorBranco),
+            modifier = Modifier.height(44.dp).fundoDegrade(BrushBotao, RoundedCornerShape(12.dp))
         ) {
             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
@@ -117,7 +121,7 @@ private fun ItemDaAba(
         modifier = modifier
             .height(38.dp)
             .clip(RoundedCornerShape(10.dp))
-            .background(if (selecionada) CorBranco else Color.Transparent)
+            .background(if (selecionada) CorSuperficie else Color.Transparent)
             .clickable(onClick = onClick)
     ) {
         Icon(
@@ -297,7 +301,7 @@ private fun CelulaDoDia(
 fun CardConsultaDoDia(consulta: ConsultaProfissional, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = CorBranco,
+        color = CorSuperficie,
         border = BorderStroke(1.dp, CorPrimaria),
         shadowElevation = 2.dp,
         modifier = modifier
@@ -346,7 +350,7 @@ fun CardConsultaDoDia(consulta: ConsultaProfissional, onClick: () -> Unit, modif
 fun CardProximoAtendimento(consulta: ConsultaProfissional, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = CorBranco,
+        color = CorSuperficie,
         border = BorderStroke(1.dp, CorBordaCard),
         shadowElevation = 2.dp,
         modifier = modifier
@@ -404,7 +408,7 @@ fun CardProximoAtendimento(consulta: ConsultaProfissional, onClick: () -> Unit, 
 fun CardMensagemAgenda(texto: String, modifier: Modifier = Modifier) {
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = CorBranco,
+        color = CorSuperficie,
         border = BorderStroke(1.dp, CorBordaCard),
         modifier = modifier.fillMaxWidth()
     ) {

@@ -2,7 +2,6 @@ package com.aulasandroid.mobiledialoga.feature.profissional.home
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,20 +61,23 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorPrimaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
 import java.util.Calendar
+import com.aulasandroid.mobiledialoga.ui.theme.corTema
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
+import com.aulasandroid.mobiledialoga.ui.theme.BrushHero
 
-private val CorLinha = Color(0xFFEDE9F5)
-private val CorAvatarAtendimentoFundo = Color(0xFFE4DAF3)
-private val CorAvatarPacienteFundo = Color(0xFFFDE4E4)
-private val CorAvatarPacienteTexto = Color(0xFFC0504D)
-private val CorVerdeFundo = Color(0xFFDCF5E6)
-private val CorVerdeTexto = Color(0xFF16A34A)
-private val CorAzulFundo = Color(0xFFDDEAFE)
-private val CorAzulTexto = Color(0xFF2563EB)
-private val CorAmareloFundo = Color(0xFFFEF3C7)
-private val CorAmareloTexto = Color(0xFFD97706)
-private val CorVermelhoFundo = Color(0xFFFEE2E2)
-private val CorVermelhoTexto = Color(0xFFDC2626)
-private val CorLilasFundo = Color(0xFFEDE7F6)
+private val CorLinha: Color get() = corTema(0xFFEDE9F5)
+private val CorAvatarAtendimentoFundo: Color get() = corTema(0xFFE4DAF3)
+private val CorAvatarPacienteFundo: Color get() = corTema(0xFFFDE4E4)
+private val CorAvatarPacienteTexto: Color get() = corTema(0xFFC0504D)
+private val CorVerdeFundo: Color get() = corTema(0xFFDCF5E6)
+private val CorVerdeTexto: Color get() = corTema(0xFF16A34A)
+private val CorAzulFundo: Color get() = corTema(0xFFDDEAFE)
+private val CorAzulTexto: Color get() = corTema(0xFF2563EB)
+private val CorAmareloFundo: Color get() = corTema(0xFFFEF3C7)
+private val CorAmareloTexto: Color get() = corTema(0xFFD97706)
+private val CorVermelhoFundo: Color get() = corTema(0xFFFEE2E2)
+private val CorVermelhoTexto: Color get() = corTema(0xFFDC2626)
+private val CorLilasFundo: Color get() = corTema(0xFFEDE7F6)
 
 @Composable
 fun ProfissionalHomeScreen(
@@ -128,6 +130,7 @@ fun ProfissionalHomeScreen(
                 icone = Icons.Outlined.Group,
                 corIcone = CorPrimaria,
                 fundoIcone = CorLilasFundo,
+                onClick = onAbrirPacientes,
                 modifier = Modifier.weight(1f)
             )
             CartaoIndicador(
@@ -136,6 +139,7 @@ fun ProfissionalHomeScreen(
                 icone = Icons.Outlined.CalendarToday,
                 corIcone = CorAzulTexto,
                 fundoIcone = CorAzulFundo,
+                onClick = onAbrirAgenda,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -146,6 +150,7 @@ fun ProfissionalHomeScreen(
                 icone = Icons.Outlined.CheckBox,
                 corIcone = CorVerdeTexto,
                 fundoIcone = CorVerdeFundo,
+                onClick = onAbrirTarefas,
                 modifier = Modifier.weight(1f)
             )
             CartaoIndicador(
@@ -154,6 +159,7 @@ fun ProfissionalHomeScreen(
                 icone = Icons.Outlined.ShowChart,
                 corIcone = CorAmareloTexto,
                 fundoIcone = CorAmareloFundo,
+                onClick = onAbrirTarefas,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -249,7 +255,7 @@ private fun CartaoBoasVindas(nome: String, atendimentosHoje: Int, carregou: Bool
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(Brush.verticalGradient(listOf(Color(0xFF7B4FA6), Color(0xFF5F3A86))))
+            .background(BrushHero)
             .padding(horizontal = 24.dp, vertical = 22.dp)
     ) {
         Text(text = dataPorExtenso(), color = Color.White.copy(alpha = 0.75f), fontSize = 14.sp)
@@ -291,11 +297,13 @@ private fun CartaoIndicador(
     icone: ImageVector,
     corIcone: Color,
     fundoIcone: Color,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
+        onClick = onClick,
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = CorBranco),
+        colors = CardDefaults.cardColors(containerColor = CorSuperficie),
         border = BorderStroke(1.dp, CorBordaCard),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = modifier
@@ -323,8 +331,9 @@ private fun CartaoSecao(
     conteudo: @Composable () -> Unit
 ) {
     Card(
+        onClick = onAcao,
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = CorBranco),
+        colors = CardDefaults.cardColors(containerColor = CorSuperficie),
         border = BorderStroke(1.dp, CorBordaCard),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = Modifier.fillMaxWidth()
@@ -343,10 +352,7 @@ private fun CartaoSecao(
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
                 )
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.clickable(onClick = onAcao)
-                ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(text = acao, color = CorPrimaria, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     Icon(
                         Icons.Default.KeyboardArrowRight,

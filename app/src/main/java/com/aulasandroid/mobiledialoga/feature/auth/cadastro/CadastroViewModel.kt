@@ -165,38 +165,18 @@ class CadastroViewModel : ViewModel() {
                     } else null
                 }
 
-                val isOk = response.isSuccessful || (json?.has("status") == true && json.get("status").asBoolean)
-
-                if (isOk) {
+                if (respostaAceita(response, json)) {
                     _uiState.value = estado.copy(isLoading = false, etapa = EtapaCadastro.SENHA, erroGeral = null)
                 } else {
-                    val rawMsg = if (json != null && json.has("message")) {
-                        json.get("message").asString
-                    } else if (json != null && json.has("erro")) {
-                        json.get("erro").asString
-                    } else {
-                        "Os dados informados já estão cadastrados no sistema."
-                    }
-                    val msg = ErrorTranslator.traduzirCadastro(rawMsg)
-                    val lowerMsg = rawMsg.lowercase()
-                    val erroEmail = if (lowerMsg.contains("e-mail") || lowerMsg.contains("email")) msg else null
-                    val erroCelular = if (lowerMsg.contains("celular")) msg else null
-                    val erroCpf = if (lowerMsg.contains("cpf")) msg else null
-                    val erroCrp = if (lowerMsg.contains("crp")) msg else null
-
-                    _uiState.value = estado.copy(
-                        isLoading = false,
-                        erroEmail = erroEmail ?: estado.erroEmail,
-                        erroCelular = erroCelular ?: estado.erroCelular,
-                        erroCpf = erroCpf ?: estado.erroCpf,
-                        erroCrp = erroCrp ?: estado.erroCrp,
-                        erroGeral = if (erroEmail == null && erroCelular == null && erroCpf == null && erroCrp == null) msg else null
-                    )
+                    exibirErroCadastro(response.code(), json)
                 }
             }
 
             override fun onFailure(call: Call<JsonObject>, t: Throwable) {
-                _uiState.value = estado.copy(isLoading = false, etapa = EtapaCadastro.SENHA, erroGeral = null)
+                _uiState.value = estado.copy(
+                    isLoading = false,
+                    erroGeral = "Não foi possível verificar os dados. Tente novamente."
+                )
             }
         })
     }
@@ -257,14 +237,12 @@ class CadastroViewModel : ViewModel() {
                             } else null
                         }
 
-                        val isSuccess = response.isSuccessful || (json?.has("status") == true && json.get("status").asBoolean)
+                        val isSuccess = respostaAceita(response, json)
                         if (isSuccess) {
                             reiniciar()
                             onPacienteCadastrado()
                         } else {
-                            val rawMsg = json?.get("message")?.asString ?: json?.get("erro")?.asString
-                            val msg = ErrorTranslator.traduzirCadastro(rawMsg)
-                            _uiState.value = estado.copy(isLoading = false, erroGeral = msg)
+                            exibirErroCadastro(response.code(), json)
                         }
                     }
 
@@ -306,13 +284,11 @@ class CadastroViewModel : ViewModel() {
                         } else null
                     }
 
-                    val isSuccess = response.isSuccessful || (json?.has("status") == true && json.get("status").asBoolean)
+                    val isSuccess = respostaAceita(response, json)
                     if (isSuccess) {
                         _uiState.value = estado.copy(isLoading = false, etapa = EtapaCadastro.EM_ANALISE)
                     } else {
-                        val rawMsg = json?.get("message")?.asString ?: json?.get("erro")?.asString
-                        val msg = ErrorTranslator.traduzirCadastro(rawMsg)
-                        _uiState.value = estado.copy(isLoading = false, erroGeral = msg)
+                        exibirErroCadastro(response.code(), json)
                     }
                 }
 
@@ -324,6 +300,39 @@ class CadastroViewModel : ViewModel() {
                 }
             })
         }
+    }
+
+    private fun respostaAceita(response: Response<JsonObject>, json: JsonObject?): Boolean {
+        val status = json?.get("status")?.takeIf { it.isJsonPrimitive }?.asJsonPrimitive
+        return response.isSuccessful && (status?.isBoolean != true || status.asBoolean)
+    }
+
+    private fun exibirErroCadastro(codigoHttp: Int, json: JsonObject?) {
+        val mensagem = json?.get("message")?.takeIf { it.isJsonPrimitive }?.asString
+            ?: json?.get("erro")?.takeIf { it.isJsonPrimitive }?.asString
+        val campo = json?.get("field")?.takeIf { it.isJsonPrimitive }?.asString
+        val texto = (campo ?: mensagem).orEmpty().lowercase()
+        val msg = if (codigoHttp == 409) {
+            ErrorTranslator.traduzirCadastro(mensagem ?: campo)
+        } else {
+            mensagem ?: "Não foi possível concluir o cadastro. Verifique seus dados e tente novamente."
+        }
+        val erroCelular = msg.takeIf { "celular" in texto || "telefone" in texto }
+        val erroEmail = msg.takeIf { "email" in texto || "e-mail" in texto }
+        val profissional = estado.tipoConta == TipoConta.PROFISSIONAL
+        val erroCpf = msg.takeIf { profissional && "cpf" in texto }
+        val erroCrp = msg.takeIf { profissional && "crp" in texto }
+        val erroDeCampo = listOf(erroCelular, erroEmail, erroCpf, erroCrp).any { it != null }
+
+        _uiState.value = estado.copy(
+            isLoading = false,
+            etapa = if (erroDeCampo) EtapaCadastro.DADOS_PESSOAIS else estado.etapa,
+            erroCelular = erroCelular,
+            erroEmail = erroEmail,
+            erroCpf = erroCpf,
+            erroCrp = erroCrp,
+            erroGeral = if (erroDeCampo) null else msg
+        )
     }
 
     fun voltar(): Boolean {

@@ -57,9 +57,11 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
 import kotlin.math.ceil
 import kotlin.math.floor
+import com.aulasandroid.mobiledialoga.ui.theme.corTema
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
 
-private val VerdeIndicador = Color(0xFF009D78)
-private val FundoIndicador = Color(0xFFF3EEFA)
+private val VerdeIndicador: Color get() = corTema(0xFF009D78)
+private val FundoIndicador: Color get() = corTema(0xFFF3EEFA)
 
 @Composable
 internal fun AbaIndicadores(
@@ -81,7 +83,7 @@ internal fun AbaIndicadores(
         estado.erroIndicadores != null -> {
             CardIndicador {
                 Column(Modifier.padding(20.dp)) {
-                    Text(estado.erroIndicadores, color = Color(0xFFDC2626), fontSize = 13.sp)
+                    Text(estado.erroIndicadores, color = corTema(0xFFDC2626), fontSize = 13.sp)
                     TextButton(onClick = onRecarregar) { Text("Tentar novamente") }
                 }
             }
@@ -174,7 +176,7 @@ internal fun AbaIndicadores(
                         total == 0 -> TextoIndicadorVazio("Nenhuma tarefa enviada a este paciente.")
                         else -> {
                             BarraConclusao("Respondida", acompanhamentos.count { it.status() == StatusDestinatario.CONCLUIDA }, total, VerdeIndicador)
-                            BarraConclusao("Em andamento", acompanhamentos.count { it.status() == StatusDestinatario.EM_ANDAMENTO }, total, Color(0xFF539BFF))
+                            BarraConclusao("Em andamento", acompanhamentos.count { it.status() == StatusDestinatario.EM_ANDAMENTO }, total, corTema(0xFF539BFF))
                         }
                     }
                 }
@@ -238,7 +240,7 @@ internal fun AbaIndicadores(
             Text(
                 "ℹ Dados fornecidos pelo próprio paciente. Não substituem avaliação clínica.",
                 color = CorSecundaria, fontSize = 11.sp, lineHeight = 16.sp,
-                modifier = Modifier.fillMaxWidth().background(Color(0xFFFFEAEA), RoundedCornerShape(10.dp)).padding(12.dp)
+                modifier = Modifier.fillMaxWidth().background(corTema(0xFFFFEAEA), RoundedCornerShape(10.dp)).padding(12.dp)
             )
         }
     }
@@ -249,7 +251,7 @@ private fun CardIndicador(content: @Composable ColumnScope.() -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = CorSuperficie),
         border = BorderStroke(1.dp, CorBordaCard),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         content = content
@@ -285,7 +287,7 @@ private fun BarraConclusao(titulo: String, quantidade: Int, total: Int, cor: Col
             Text("$quantidade de $total", color = CorSecundaria, fontSize = 11.sp)
         }
         LinearProgressIndicator(
-            progress = { quantidade.toFloat() / total }, color = cor, trackColor = Color(0xFFE8E0F0),
+            progress = { quantidade.toFloat() / total }, color = cor, trackColor = corTema(0xFFE8E0F0),
             drawStopIndicator = {}, strokeCap = StrokeCap.Round,
             modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(4.dp))
         )
@@ -310,7 +312,7 @@ private fun GraficoSonoPaciente(pontos: List<SonoPonto>) {
         for (indice in 0..intervalos) {
             val horas = minOf(maximo, minimo + passoHoras * indice)
             val altura = y(horas)
-            drawLine(Color(0xFFEDE7F6), Offset(esquerda, altura), Offset(direita, altura), 1.dp.toPx())
+            drawLine(corTema(0xFFEDE7F6), Offset(esquerda, altura), Offset(direita, altura), 1.dp.toPx())
             val rotulo = medidor.measure("${horas.toInt()}h", estilo)
             drawText(rotulo, topLeft = Offset(esquerda - rotulo.size.width - 6.dp.toPx(), altura - rotulo.size.height / 2))
         }
@@ -328,8 +330,8 @@ private fun GraficoSonoPaciente(pontos: List<SonoPonto>) {
         val passo = ceil(pontos.size / 5.0).toInt().coerceAtLeast(1)
         pontos.forEachIndexed { indice, ponto ->
             val centro = Offset(x(indice), y(ponto.horas))
-            drawCircle(Color.White, 4.5.dp.toPx(), centro)
-            drawCircle(if (ponto.horas < 6) Color(0xFFEF4444) else CorPrimaria, 3.dp.toPx(), centro)
+            drawCircle(CorSuperficie, 4.5.dp.toPx(), centro)
+            drawCircle(if (ponto.horas < 6) corTema(0xFFEF4444) else CorPrimaria, 3.dp.toPx(), centro)
             if (indice % passo == 0 || indice == pontos.lastIndex) {
                 val texto = medidor.measure(DatasRelatorio.diaMes(ponto.dataIso), estilo)
                 drawText(texto, topLeft = Offset(centro.x - texto.size.width / 2, base + 10.dp.toPx()))

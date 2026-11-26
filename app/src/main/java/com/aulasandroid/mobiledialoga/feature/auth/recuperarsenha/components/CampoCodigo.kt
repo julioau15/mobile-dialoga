@@ -22,6 +22,7 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorBranco
 import com.aulasandroid.mobiledialoga.ui.theme.CorErro
 import com.aulasandroid.mobiledialoga.ui.theme.CorPrimaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
 
 
 // Um único campo de texto desenhado como caixinhas, uma por dígito
@@ -54,7 +55,7 @@ fun CampoCodigo(
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp)
-                            .background(CorBranco, formato)
+                            .background(CorSuperficie, formato)
                             .border(1.dp, corBorda, formato)
                     ) {
                         Text(

@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,6 +38,8 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorFundoLogin
 import com.aulasandroid.mobiledialoga.ui.theme.CorPrimaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
 import com.aulasandroid.mobiledialoga.ui.theme.MobileDialogaTheme
+import com.aulasandroid.mobiledialoga.components.fundoPagina
+import com.aulasandroid.mobiledialoga.components.BotaoTema
 
 
 @Composable
@@ -63,23 +63,26 @@ fun LoginScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(CorFundoLogin)
+            .fundoPagina()
             .systemBarsPadding()
             .imePadding()
     ) {
-        // ---------- Conteúdo principal (rolável) ----------
+        // alternar claro/escuro
+        androidx.compose.foundation.layout.Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End
+        ) { BotaoTema() }
         Column(
             modifier = Modifier
                 .weight(1f)
-                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(48.dp))
+            Spacer(modifier = Modifier.weight(1f))
 
             LoginHero(modifier = Modifier.fillMaxWidth())
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             if (estado.erroGeral != null) {
                 Text(
@@ -102,11 +105,11 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Spacer(modifier = Modifier.height(40.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             DialogaTextLink(texto = "Não tem conta?", link = "Cadastre-se", onClick = onCadastrar)
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.weight(1f))
         }
 
         // ---------- Rodapé ----------

@@ -60,6 +60,8 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorPrimaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorPrimariaClara
 import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
+import com.aulasandroid.mobiledialoga.ui.theme.corTema
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
 
 private sealed interface EtapaEnvio {
     data class Prazo(val indice: Int) : EtapaEnvio
@@ -250,7 +252,7 @@ private fun CampoAnexo(nome: String?, onSelecionar: (Uri?) -> Unit, onRemover: (
             .heightIn(min = 52.dp)
             .bordaTracejada()
             .clip(RoundedCornerShape(12.dp))
-            .background(Color(0xFFFAF8FD))
+            .background(corTema(0xFFFAF8FD))
             .clickable { seletor.launch("*/*") }
             .padding(horizontal = 12.dp, vertical = 12.dp)
     ) {
@@ -312,7 +314,7 @@ private fun CartaoPergunta(numero: Int, pergunta: PerguntaForm, somenteLeitura: 
             Switch(
                 checked = pergunta.obrigatoria,
                 onCheckedChange = { pergunta.obrigatoria = it },
-                colors = SwitchDefaults.colors(checkedTrackColor = CorPrimaria, uncheckedTrackColor = Color(0xFFE4DDF0), uncheckedThumbColor = Color.White, uncheckedBorderColor = Color.Transparent),
+                colors = SwitchDefaults.colors(checkedTrackColor = CorPrimaria, uncheckedTrackColor = corTema(0xFFE4DDF0), uncheckedThumbColor = Color.White, uncheckedBorderColor = Color.Transparent),
                 modifier = Modifier.height(28.dp)
             )
             Spacer(Modifier.width(10.dp))
@@ -331,7 +333,7 @@ private fun PrevisaoResposta(texto: String, altura: androidx.compose.ui.unit.Dp)
             .background(FundoCampoSuave)
             .border(1.dp, CorBorda, RoundedCornerShape(12.dp))
             .padding(horizontal = 16.dp, vertical = 16.dp)
-    ) { Text(texto, fontSize = 14.sp, color = Color(0xFFA79FB5)) }
+    ) { Text(texto, fontSize = 14.sp, color = corTema(0xFFA79FB5)) }
 }
 
 @Composable
@@ -417,7 +419,7 @@ internal fun PreviewTarefa(form: FormTarefa, onVoltar: () -> Unit, onEditar: () 
                 text = buildAnnotatedString {
                     withStyle(SpanStyle(color = CorSecundaria, fontWeight = FontWeight.Bold)) { append("${i + 1}. ") }
                     append(p.enunciado.ifBlank { "(sem enunciado)" })
-                    if (p.obrigatoria) withStyle(SpanStyle(color = Color(0xFFDC2626), fontWeight = FontWeight.Bold)) { append(" *") }
+                    if (p.obrigatoria) withStyle(SpanStyle(color = corTema(0xFFDC2626), fontWeight = FontWeight.Bold)) { append(" *") }
                 },
                 fontSize = 15.sp, color = CorTexto, lineHeight = 21.sp
             )
@@ -450,7 +452,7 @@ private fun CascaModal(titulo: String, onFechar: () -> Unit, corpo: @Composable 
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .background(Color.White)
+                .background(CorSuperficie)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),

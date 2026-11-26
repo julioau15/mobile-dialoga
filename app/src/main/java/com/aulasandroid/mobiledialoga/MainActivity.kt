@@ -18,6 +18,7 @@ import com.aulasandroid.mobiledialoga.core.notification.NotificationHelper
 import com.aulasandroid.mobiledialoga.data.AuthProvider
 import com.aulasandroid.mobiledialoga.navigation.AppNavigation
 import com.aulasandroid.mobiledialoga.ui.theme.MobileDialogaTheme
+import com.aulasandroid.mobiledialoga.ui.theme.TemaApp
 
 class MainActivity : ComponentActivity() {
 
@@ -42,6 +43,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Carrega o tema salvo (claro/escuro) antes de montar as telas
+        TemaApp.iniciar(this)
         enableEdgeToEdge()
 
         // Cria o canal de notificações locais

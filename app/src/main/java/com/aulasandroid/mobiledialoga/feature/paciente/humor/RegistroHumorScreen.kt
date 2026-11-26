@@ -46,9 +46,13 @@ import com.aulasandroid.mobiledialoga.feature.primeiroacesso.components.RotuloCa
 import com.aulasandroid.mobiledialoga.ui.theme.CorPrimaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
 import com.google.gson.JsonObject
+import com.aulasandroid.mobiledialoga.ui.theme.corTema
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
+import com.aulasandroid.mobiledialoga.components.fundoDegrade
+import com.aulasandroid.mobiledialoga.ui.theme.BrushBotao
 
-private val BordaChip = Color(0xFFE0D8EE)
-private val DivisorModal = Color(0xFFEFEAF6)
+private val BordaChip: Color get() = corTema(0xFFE0D8EE)
+private val DivisorModal: Color get() = corTema(0xFFEFEAF6)
 
 /**
  * Modal "Como você está hoje?" (substitui a antiga RegistroHumorScreen em tela cheia).
@@ -87,7 +91,7 @@ fun RegistroHumorDialog(
                         text = "Como você está hoje?",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF2D1B45)
+                        color = corTema(0xFF2D1B45)
                     )
                     IconButton(onClick = onCancelar, enabled = !salvando) {
                         Icon(Icons.Default.Close, contentDescription = "Fechar", tint = CorSecundaria)
@@ -110,7 +114,7 @@ fun RegistroHumorDialog(
                 if (erro != null) {
                     Text(
                         text = erro,
-                        color = Color(0xFFDC2626),
+                        color = corTema(0xFFDC2626),
                         fontSize = 12.sp,
                         modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp)
                     )
@@ -128,13 +132,14 @@ fun RegistroHumorDialog(
                         shape = RoundedCornerShape(10.dp),
                         border = BorderStroke(1.dp, BordaChip)
                     ) {
-                        Text("Cancelar", color = Color(0xFF2D1B45), fontWeight = FontWeight.SemiBold)
+                        Text("Cancelar", color = corTema(0xFF2D1B45), fontWeight = FontWeight.SemiBold)
                     }
                     Button(
                         onClick = { onSalvar(form.toJsonObject()) },
                         enabled = form.isValido && !salvando,
                         shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = CorPrimaria)
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+                        modifier = (if (form.isValido && !salvando) Modifier.fundoDegrade(BrushBotao, RoundedCornerShape(10.dp)) else Modifier)
                     ) {
                         if (salvando) {
                             CircularProgressIndicator(
@@ -239,7 +244,7 @@ private fun ChipOpcao(
         modifier = modifier
             .height(38.dp)
             .clip(forma)
-            .background(if (selecionado) CorPrimaria else Color.White)
+            .background(if (selecionado) CorPrimaria else CorSuperficie)
             .border(1.dp, if (selecionado) CorPrimaria else BordaChip, forma)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp),

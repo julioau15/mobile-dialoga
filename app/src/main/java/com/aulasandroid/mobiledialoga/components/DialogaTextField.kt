@@ -34,6 +34,7 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorErro
 import com.aulasandroid.mobiledialoga.ui.theme.CorPrimaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
 
 
 val FormatoCampo = RoundedCornerShape(12.dp)
@@ -43,9 +44,9 @@ fun coresCampo(): TextFieldColors = OutlinedTextFieldDefaults.colors(
     focusedBorderColor = CorPrimaria,
     unfocusedBorderColor = CorBorda,
     errorBorderColor = CorErro,
-    focusedContainerColor = CorBranco,
-    unfocusedContainerColor = CorBranco,
-    errorContainerColor = CorBranco,
+    focusedContainerColor = CorSuperficie,
+    unfocusedContainerColor = CorSuperficie,
+    errorContainerColor = CorSuperficie,
     focusedTextColor = CorTexto,
     unfocusedTextColor = CorTexto,
     cursorColor = CorPrimaria,

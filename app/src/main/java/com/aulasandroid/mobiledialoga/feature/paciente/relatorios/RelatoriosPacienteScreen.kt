@@ -70,6 +70,11 @@ import com.aulasandroid.mobiledialoga.data.useAuth
 import com.aulasandroid.mobiledialoga.feature.paciente.PacienteSubRota
 import com.aulasandroid.mobiledialoga.feature.paciente.home.RegistroHumorApi
 import com.aulasandroid.mobiledialoga.ui.theme.CorPrimaria
+import com.aulasandroid.mobiledialoga.ui.theme.corTema
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
+import com.aulasandroid.mobiledialoga.components.fundoPagina
+import com.aulasandroid.mobiledialoga.components.fundoDegrade
+import com.aulasandroid.mobiledialoga.ui.theme.BrushBotao
 
 @Composable
 fun RelatoriosPacienteScreen(
@@ -105,7 +110,7 @@ fun RelatoriosPacienteScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(CoresRelatorio.Fundo)
+            .fundoPagina()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -155,8 +160,8 @@ fun RelatoriosPacienteScreen(
                     }
                 },
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, Color(0xFFE4DFED)),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White),
+                border = BorderStroke(1.dp, corTema(0xFFE4DFED)),
+                colors = ButtonDefaults.outlinedButtonColors(containerColor = CorSuperficie),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 0.dp),
                 enabled = !exportando && !state.carregando && state.erro == null,
                 modifier = Modifier.height(40.dp)
@@ -293,7 +298,7 @@ private fun CardRelatorio(content: @Composable ColumnScope.() -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = CorSuperficie),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         content = content
     )
@@ -387,7 +392,7 @@ private fun DialogoSolicitacao(
 
     AlertDialog(
         onDismissRequest = { if (!respondendo) onFechar() },
-        containerColor = Color.White,
+        containerColor = CorSuperficie,
         shape = RoundedCornerShape(16.dp),
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -419,10 +424,10 @@ private fun DialogoSolicitacao(
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(if (marcada) CoresRelatorio.RoxoClaro else Color(0xFFF7F5FA))
+                                    .background(if (marcada) CoresRelatorio.RoxoClaro else corTema(0xFFF7F5FA))
                                     .border(
                                         width = 1.dp,
-                                        color = if (marcada) CoresRelatorio.Roxo else Color(0xFFC8C2D6),
+                                        color = if (marcada) CoresRelatorio.Roxo else corTema(0xFFC8C2D6),
                                         shape = RoundedCornerShape(10.dp)
                                     )
                                     .clickable(enabled = !respondendo) { marcadas = if (marcada) marcadas - opcao else marcadas + opcao }
@@ -434,11 +439,11 @@ private fun DialogoSolicitacao(
                                         .size(18.dp)
                                         .border(
                                             width = 1.5.dp,
-                                            color = if (marcada) CoresRelatorio.Roxo else Color(0xFF6B538C),
+                                            color = if (marcada) CoresRelatorio.Roxo else corTema(0xFF6B538C),
                                             shape = RoundedCornerShape(4.dp)
                                         )
                                         .clip(RoundedCornerShape(4.dp))
-                                        .background(if (marcada) CoresRelatorio.Roxo else Color(0xFFEDE8F5)),
+                                        .background(if (marcada) CoresRelatorio.Roxo else corTema(0xFFEDE8F5)),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     if (marcada) Icon(Icons.Default.Check, null, tint = Color.White, modifier = Modifier.size(13.dp))
@@ -460,9 +465,9 @@ private fun DialogoSolicitacao(
                     Button(
                         onClick = { onAprovar(marcadas.toList()) },
                         enabled = !respondendo,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).then((if (!respondendo) Modifier.fundoDegrade(BrushBotao, RoundedCornerShape(10.dp)) else Modifier)),
                         shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = CorPrimaria)
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
                     ) {
                         if (respondendo) {
                             CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = Color.White)
@@ -476,7 +481,7 @@ private fun DialogoSolicitacao(
                     enabled = !respondendo,
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, Color(0xFFE4DFED))
+                    border = BorderStroke(1.dp, corTema(0xFFE4DFED))
                 ) {
                     Text(
                         if (solicitacao.pendente) "Recusar" else "Remover",
@@ -580,10 +585,10 @@ internal fun AnotacaoPeriodoItem(r: RegistroHumorApi) {
 private fun SeloChip(texto: String, sono: Boolean = false) {
     Box(
         modifier = Modifier
-            .background(if (sono) Color(0xFFEFF6FF) else Color(0xFFF3EEFA), RoundedCornerShape(12.dp))
+            .background(if (sono) corTema(0xFFEFF6FF) else corTema(0xFFF3EEFA), RoundedCornerShape(12.dp))
             .padding(horizontal = 8.dp, vertical = 3.dp)
     ) {
-        Text(texto, fontSize = 11.sp, color = if (sono) Color(0xFF539BFF) else CoresRelatorio.Roxo, fontWeight = FontWeight.SemiBold)
+        Text(texto, fontSize = 11.sp, color = if (sono) corTema(0xFF539BFF) else CoresRelatorio.Roxo, fontWeight = FontWeight.SemiBold)
     }
 }
 

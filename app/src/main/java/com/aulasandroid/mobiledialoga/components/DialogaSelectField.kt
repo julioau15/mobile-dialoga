@@ -41,6 +41,7 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorErro
 import com.aulasandroid.mobiledialoga.ui.theme.CorPrimaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
 
 
 // Campo de seleção ("Especialidade"). Stateless em relação ao valor escolhido.
@@ -65,7 +66,7 @@ fun DialogaSelectField(
                     .fillMaxWidth()
                     .height(56.dp)
                     .clip(FormatoCampo)
-                    .background(CorBranco)
+                    .background(CorSuperficie)
                     .border(1.dp, if (erro != null) CorErro else CorBorda, FormatoCampo)
                     .clickable { aberto = true }
                     .padding(horizontal = 20.dp)
@@ -86,7 +87,7 @@ fun DialogaSelectField(
             DropdownMenu(
                 expanded = aberto,
                 onDismissRequest = { aberto = false },
-                containerColor = CorBranco
+                containerColor = CorSuperficie
             ) {
                 opcoes.forEach { opcao ->
                     DropdownMenuItem(
@@ -131,7 +132,7 @@ fun DialogaMultiSelectField(
                     .fillMaxWidth()
                     .height(56.dp)
                     .clip(FormatoCampo)
-                    .background(CorBranco)
+                    .background(CorSuperficie)
                     .border(1.dp, if (erro != null) CorErro else CorBorda, FormatoCampo)
                     .clickable { aberto = true }
                     .padding(horizontal = 20.dp)
@@ -152,7 +153,7 @@ fun DialogaMultiSelectField(
             DropdownMenu(
                 expanded = aberto,
                 onDismissRequest = { aberto = false },
-                containerColor = CorBranco
+                containerColor = CorSuperficie
             ) {
                 opcoes.forEach { opcao ->
                     val estaMarcada = selecionadas.contains(opcao)

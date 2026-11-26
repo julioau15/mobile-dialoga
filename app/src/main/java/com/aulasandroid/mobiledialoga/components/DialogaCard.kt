@@ -18,6 +18,7 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorBordaCard
 import com.aulasandroid.mobiledialoga.ui.theme.CorBranco
 import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
 
 
 // Card branco das telas de autenticação
@@ -28,7 +29,7 @@ fun DialogaCard(
 ) {
     Card(
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = CorBranco),
+        colors = CardDefaults.cardColors(containerColor = CorSuperficie),
         border = BorderStroke(1.dp, CorBordaCard),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
         modifier = modifier.fillMaxWidth()

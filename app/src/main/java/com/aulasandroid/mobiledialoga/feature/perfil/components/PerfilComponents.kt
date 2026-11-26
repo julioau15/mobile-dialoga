@@ -70,8 +70,13 @@ import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import com.aulasandroid.mobiledialoga.ui.theme.corTema
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
+import com.aulasandroid.mobiledialoga.components.fundoDegrade
+import com.aulasandroid.mobiledialoga.ui.theme.BrushBotao
+import com.aulasandroid.mobiledialoga.ui.theme.BrushHero
 
-private val CorFundoBloqueado = Color(0xFFF8F7FB)
+private val CorFundoBloqueado: Color get() = corTema(0xFFF8F7FB)
 private const val TAMANHO_MAX_FOTO_BYTES = 5 * 1024 * 1024 // 5 MB
 
 // ---------------------------------------------------------------------------
@@ -90,26 +95,26 @@ data class EstiloCabecalhoPerfil(
     val badgeIcone: Color
 )
 
-val EstiloCabecalhoPaciente = EstiloCabecalhoPerfil(
-    fundo = Brush.horizontalGradient(listOf(Color(0xFFDCD0EE), Color(0xFFFDBFBF))),
-    avatarFundo = CorBranco,
+val EstiloCabecalhoPaciente get() = EstiloCabecalhoPerfil(
+    fundo = Brush.horizontalGradient(listOf(corTema(0xFFDCD0EE), corTema(0xFFFDBFBF))),
+    avatarFundo = CorSuperficie,
     avatarTexto = CorPrimaria,
     nome = CorTexto,
-    seloFundo = Color(0xFFFFFFFF).copy(alpha = 0.65f),
+    seloFundo = corTema(0xFFFFFFFF).copy(alpha = 0.65f),
     seloTexto = CorPrimaria,
     dica = CorSecundaria,
     badgeFundo = CorPrimaria,
     badgeIcone = CorBranco
 )
 
-val EstiloCabecalhoProfissional = EstiloCabecalhoPerfil(
-    fundo = Brush.verticalGradient(listOf(Color(0xFF7B4FA6), Color(0xFF5F3A86))),
-    avatarFundo = Color(0xFFFFFFFF).copy(alpha = 0.22f),
+val EstiloCabecalhoProfissional get() = EstiloCabecalhoPerfil(
+    fundo = BrushHero,
+    avatarFundo = corTema(0xFFFFFFFF).copy(alpha = 0.22f),
     avatarTexto = CorBranco,
     nome = CorBranco,
-    seloFundo = Color(0xFFFFFFFF).copy(alpha = 0.22f),
+    seloFundo = corTema(0xFFFFFFFF).copy(alpha = 0.22f),
     seloTexto = CorBranco,
-    dica = Color(0xFFFFFFFF).copy(alpha = 0.7f),
+    dica = corTema(0xFFFFFFFF).copy(alpha = 0.7f),
     badgeFundo = CorBranco,
     badgeIcone = CorPrimaria
 )
@@ -133,7 +138,7 @@ fun PerfilCartao(
 ) {
     Card(
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = CorBranco),
+        colors = CardDefaults.cardColors(containerColor = CorSuperficie),
         border = BorderStroke(1.dp, CorBordaCard),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
         modifier = modifier.fillMaxWidth()
@@ -266,9 +271,9 @@ private fun coresCampoPerfil(editando: Boolean): TextFieldColors = OutlinedTextF
     focusedBorderColor = CorPrimaria,
     unfocusedBorderColor = if (editando) CorPrimaria.copy(alpha = 0.55f) else CorBorda,
     errorBorderColor = CorErro,
-    focusedContainerColor = CorBranco,
-    unfocusedContainerColor = CorBranco,
-    errorContainerColor = CorBranco,
+    focusedContainerColor = CorSuperficie,
+    unfocusedContainerColor = CorSuperficie,
+    errorContainerColor = CorSuperficie,
     focusedTextColor = CorTexto,
     unfocusedTextColor = CorTexto,
     errorTextColor = CorTexto,
@@ -412,14 +417,15 @@ fun BotaoPerfilPrincipal(
         enabled = !carregando,
         shape = FormatoBotao,
         colors = ButtonDefaults.buttonColors(
-            containerColor = CorPrimaria,
+            containerColor = Color.Transparent,
             contentColor = CorBranco,
-            disabledContainerColor = Color(0xFFE8E1F2),
-            disabledContentColor = CorPrimaria.copy(alpha = 0.7f)
+            disabledContainerColor = Color.Transparent,
+            disabledContentColor = CorBranco
         ),
         modifier = modifier
             .height(46.dp)
             .shadow(if (carregando) 0.dp else 4.dp, FormatoBotao, ambientColor = CorPrimaria, spotColor = CorPrimaria)
+            .fundoDegrade(BrushBotao, FormatoBotao)
     ) {
         if (carregando) {
             CircularProgressIndicator(modifier = Modifier.size(20.dp), color = CorPrimaria, strokeWidth = 2.dp)
@@ -444,7 +450,7 @@ fun BotaoPerfilSecundario(
         enabled = habilitado,
         shape = FormatoBotao,
         border = BorderStroke(1.dp, CorBorda),
-        colors = ButtonDefaults.outlinedButtonColors(containerColor = CorBranco, contentColor = CorTexto),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = CorSuperficie, contentColor = CorTexto),
         modifier = modifier.height(46.dp)
     ) {
         Icon(icone, contentDescription = null, modifier = Modifier.size(18.dp))

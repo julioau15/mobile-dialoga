@@ -74,6 +74,10 @@ interface ProfissionalService {
     @GET("especialidades")
     fun listarEspecialidades(): Call<JsonObject>
 
+    // lista todos os profissionais (cada um com as suas especialidades); usada no filtro por especialidade
+    @GET("profissionais")
+    fun listarProfissionais(@Header("x-access-token") token: String?): Call<JsonObject>
+
     @GET("profissionais/busca")
     fun buscarProfissionais(
         @Header("x-access-token") token: String?,

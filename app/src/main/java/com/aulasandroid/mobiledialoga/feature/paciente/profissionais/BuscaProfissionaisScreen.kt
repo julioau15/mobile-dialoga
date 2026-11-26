@@ -71,6 +71,11 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorPrimaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
 import kotlinx.coroutines.delay
+import com.aulasandroid.mobiledialoga.ui.theme.corTema
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
+import com.aulasandroid.mobiledialoga.components.fundoDegrade
+import com.aulasandroid.mobiledialoga.ui.theme.BrushBotao
+import com.aulasandroid.mobiledialoga.components.DialogaSelectField
 
 @Composable
 fun BuscaProfissionaisScreen(
@@ -117,7 +122,8 @@ fun BuscaProfissionaisScreen(
                 Button(
                     onClick = { mostrarAdicionar = true },
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = CorPrimaria, contentColor = CorBranco)
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = CorBranco),
+                    modifier = Modifier.fundoDegrade(BrushBotao, RoundedCornerShape(12.dp))
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     EspacoH(6.dp)
@@ -185,6 +191,11 @@ fun BuscaProfissionaisScreen(
         ModalNovoProfissional(
             estado = estado,
             onBuscar = { termo -> token?.let { viewModel.buscar(it, termo) } },
+            onCarregarEspecialidades = { viewModel.carregarEspecialidades() },
+            onEscolherEspecialidade = { id ->
+                if (id == null) viewModel.limparArea()
+                else token?.let { viewModel.buscarPorEspecialidade(it, id) }
+            },
             onFechar = {
                 viewModel.limparBusca()
                 mostrarAdicionar = false
@@ -230,7 +241,7 @@ fun BuscaProfissionaisScreen(
 private fun CartaoVazio(texto: String) {
     Card(
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = CorBranco),
+        colors = CardDefaults.cardColors(containerColor = CorSuperficie),
         border = BorderStroke(1.dp, CorBordaCard),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -253,7 +264,7 @@ private fun CartaoProfissional(
 ) {
     Card(
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = CorBranco),
+        colors = CardDefaults.cardColors(containerColor = CorSuperficie),
         border = BorderStroke(1.dp, CorBordaCard),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = Modifier.fillMaxWidth()
@@ -306,7 +317,7 @@ private fun CartaoProfissional(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         Button(
                             onClick = onAceitar,
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF15803D), contentColor = Color.White),
+                            colors = ButtonDefaults.buttonColors(containerColor = corTema(0xFF15803D), contentColor = Color.White),
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.weight(1f).height(36.dp)
                         ) {
@@ -341,11 +352,17 @@ private fun CartaoProfissional(
 private fun ModalNovoProfissional(
     estado: ProfissionaisPacienteState,
     onBuscar: (String) -> Unit,
+    onCarregarEspecialidades: () -> Unit,
+    onEscolherEspecialidade: (Int?) -> Unit,
     onFechar: () -> Unit,
     onAdicionar: (Int) -> Unit
 ) {
     var termo by remember { mutableStateOf("") }
+    var especialidade by remember { mutableStateOf<EspecialidadeUi?>(null) }
     var selecionado by remember { mutableStateOf<Int?>(null) }
+
+    // Carrega as especialidades que existem no app
+    LaunchedEffect(Unit) { onCarregarEspecialidades() }
 
     // Espera a pessoa parar de digitar antes de consultar o back
     LaunchedEffect(termo) {
@@ -366,7 +383,52 @@ private fun ModalNovoProfissional(
             )
         }
     ) {
-        Text("Buscar profissional na plataforma", color = CorTexto, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        // 1) Só escolher a especialidade já mostra os profissionais da área
+        DialogaSelectField(
+            rotulo = "Especialidade",
+            opcoes = estado.especialidades.map { it.nome },
+            selecionada = especialidade?.nome,
+            onSelecionar = { nome ->
+                val escolhida = estado.especialidades.firstOrNull { it.nome == nome }
+                especialidade = escolhida
+                selecionado = null
+                onEscolherEspecialidade(escolhida?.id)
+            },
+            placeholder = "Selecione uma especialidade"
+        )
+        EspacoV(4.dp)
+        Text(
+            "Escolha a especialidade para ver os profissionais da área.",
+            color = CorSecundaria,
+            fontSize = 12.sp,
+            lineHeight = 16.sp
+        )
+
+        if (especialidade != null) {
+            EspacoV(10.dp)
+            when {
+                estado.buscandoArea -> Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                    CircularProgressIndicator(color = CorPrimaria, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
+                }
+
+                estado.erroArea != null -> Text(estado.erroArea, color = CorErro, fontSize = 13.sp)
+
+                estado.areaFeita && estado.resultadosArea.isEmpty() ->
+                    Text("Nenhum profissional disponível nesta especialidade.", color = CorSecundaria, fontSize = 13.sp)
+
+                else -> estado.resultadosArea.forEachIndexed { i, r ->
+                    if (i > 0) androidx.compose.material3.HorizontalDivider(color = CorLinhaSuave)
+                    LinhaProfissionalBusca(r, selecionado == r.id) { selecionado = r.id }
+                }
+            }
+        }
+
+        EspacoV(16.dp)
+        androidx.compose.material3.HorizontalDivider(color = CorLinhaSuave)
+        EspacoV(14.dp)
+
+        // 2) Ou buscar por nome / e-mail
+        Text("Ou buscar por nome ou e-mail", color = CorTexto, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         EspacoV(8.dp)
         CampoBusca(
             valor = termo,
@@ -398,25 +460,31 @@ private fun ModalNovoProfissional(
 
             else -> estado.resultadosBusca.forEachIndexed { i, r ->
                 if (i > 0) androidx.compose.material3.HorizontalDivider(color = CorLinhaSuave)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { selecionado = r.id }
-                        .padding(vertical = 8.dp)
-                ) {
-                    RadioButton(
-                        selected = selecionado == r.id,
-                        onClick = { selecionado = r.id },
-                        colors = RadioButtonDefaults.colors(selectedColor = CorPrimaria)
-                    )
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(r.nome, color = CorTexto, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                        val detalhe = listOfNotNull(r.especialidades, r.crp?.let { "CRP $it" }).joinToString(" · ")
-                        if (detalhe.isNotBlank()) Text(detalhe, color = CorSecundaria, fontSize = 12.sp)
-                    }
-                }
+                LinhaProfissionalBusca(r, selecionado == r.id) { selecionado = r.id }
             }
+        }
+    }
+}
+
+// Linha com botão de rádio: um profissional da busca (por nome ou por especialidade)
+@Composable
+private fun LinhaProfissionalBusca(r: ProfissionalBuscaUi, marcado: Boolean, onSelecionar: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onSelecionar() }
+            .padding(vertical = 8.dp)
+    ) {
+        RadioButton(
+            selected = marcado,
+            onClick = onSelecionar,
+            colors = RadioButtonDefaults.colors(selectedColor = CorPrimaria)
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(r.nome, color = CorTexto, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            val detalhe = listOfNotNull(r.especialidades, r.crp?.let { "CRP $it" }).joinToString(" · ")
+            if (detalhe.isNotBlank()) Text(detalhe, color = CorSecundaria, fontSize = 12.sp)
         }
     }
 }

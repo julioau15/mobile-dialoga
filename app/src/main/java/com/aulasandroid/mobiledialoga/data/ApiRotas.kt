@@ -7,7 +7,7 @@ package com.aulasandroid.mobiledialoga.data
 object ApiRotas {
     // Com
     // ativado, localhost aponta diretamente para o backend no PC
-    const val BASE_URL = "http://localhost:8080/v1/dialoga"
+    const val BASE_URL = "https://backend-dialoga-fmf0dzerash8cahk.chilecentral-01.azurewebsites.net/v1/dialoga"
 
     object Auth {
         const val BASE = "/auth"

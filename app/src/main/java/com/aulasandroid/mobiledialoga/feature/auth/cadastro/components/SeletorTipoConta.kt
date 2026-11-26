@@ -25,6 +25,7 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorBranco
 import com.aulasandroid.mobiledialoga.ui.theme.CorPrimaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorPrimariaClara
 import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
 
 
 // "Tipo de conta": Paciente | Profissional
@@ -57,7 +58,7 @@ private fun OpcaoTipoConta(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val corFundo by animateColorAsState(if (selecionada) CorPrimariaClara else CorBranco, label = "fundoTipoConta")
+    val corFundo by animateColorAsState(if (selecionada) CorPrimariaClara else CorSuperficie, label = "fundoTipoConta")
     val corBorda by animateColorAsState(if (selecionada) CorPrimaria else CorBorda, label = "bordaTipoConta")
     val formato = RoundedCornerShape(12.dp)
 

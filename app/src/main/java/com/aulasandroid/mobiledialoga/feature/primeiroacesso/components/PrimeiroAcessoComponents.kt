@@ -73,18 +73,23 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import com.aulasandroid.mobiledialoga.ui.theme.corTema
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
+import com.aulasandroid.mobiledialoga.components.fundoPagina
+import com.aulasandroid.mobiledialoga.components.filtroImagemTema
+import com.aulasandroid.mobiledialoga.components.BotaoTema
 
 // ---------- Cores do design (tela de primeiro acesso) ----------
-internal val FundoLavanda = Color(0xFFF5F0FF)
-internal val BordaSuave = Color(0xFFE8DFF0)
-internal val SelecionadoFundo = Color(0xFFF3EDF9)
-internal val TextoTitulo = Color(0xFF1A0F2B)
-internal val TextoSuave = Color(0xFF4A4458)
-internal val VerdeFundo = Color(0xFFEAF8EF)
-internal val VerdeBorda = Color(0xFF2E9E5B)
-internal val RosaFundo = Color(0xFFFDEDED)
-internal val RosaBorda = Color(0xFFF5C2C2)
-internal val CorErro = Color(0xFFDC2626)
+internal val FundoLavanda: Color get() = corTema(0xFFF5F0FF)
+internal val BordaSuave: Color get() = corTema(0xFFE8DFF0)
+internal val SelecionadoFundo: Color get() = corTema(0xFFF3EDF9)
+internal val TextoTitulo: Color get() = corTema(0xFF1A0F2B)
+internal val TextoSuave: Color get() = corTema(0xFF4A4458)
+internal val VerdeFundo: Color get() = corTema(0xFFEAF8EF)
+internal val VerdeBorda: Color get() = corTema(0xFF2E9E5B)
+internal val RosaFundo: Color get() = corTema(0xFFFDEDED)
+internal val RosaBorda: Color get() = corTema(0xFFF5C2C2)
+internal val CorErro: Color get() = corTema(0xFFDC2626)
 
 /** Item retornado pela busca de profissionais. */
 data class PessoaSugestao(
@@ -101,7 +106,7 @@ internal fun PrimeiroAcessoLayout(
     etapaAtual: Int = 1,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Box(modifier = Modifier.fillMaxSize().background(FundoLavanda)) {
+    Box(modifier = Modifier.fillMaxSize().fundoPagina()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -122,7 +127,7 @@ internal fun PrimeiroAcessoLayout(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color.White)
+                    .background(CorSuperficie)
                     .border(1.dp, BordaSuave, RoundedCornerShape(16.dp))
                     .padding(horizontal = 20.dp, vertical = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -134,6 +139,8 @@ internal fun PrimeiroAcessoLayout(
                 PontosDeEtapa(total = rotulos.size, etapaAtual = etapaAtual)
             }
         }
+    
+        BotaoTema(modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding())
     }
 }
 
@@ -162,7 +169,7 @@ internal fun IndicadorDeEtapas(rotulos: List<String>, etapaAtual: Int) {
                         modifier = Modifier
                             .size(28.dp)
                             .clip(CircleShape)
-                            .background(if (ativa) primary else Color.White)
+                            .background(if (ativa) primary else CorSuperficie)
                             .border(1.dp, if (ativa) primary else BordaSuave, CircleShape)
                     ) {
                         if (numero < etapaAtual) {
@@ -241,6 +248,7 @@ internal fun Cabecalho(
             painter = painterResource(ilustracao),
             contentDescription = null,
             contentScale = ContentScale.Fit,
+            colorFilter = filtroImagemTema(),
             modifier = Modifier.size(90.dp)
         )
     }
@@ -312,7 +320,7 @@ internal fun OpcaoChip(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .clip(forma)
-            .background(if (selecionado) primary else Color.White)
+            .background(if (selecionado) primary else CorSuperficie)
             .border(if (selecionado) 0.dp else 1.5.dp, if (selecionado) primary else CorBorda, forma)
             .then(if (selecionado) Modifier.shadow(3.dp, forma, ambientColor = primary, spotColor = primary) else Modifier)
             .clickable(onClick = onClick)
@@ -570,7 +578,7 @@ private fun LinhaPessoa(pessoa: PessoaSugestao, selecionada: Boolean, onClick: (
         modifier = Modifier
             .fillMaxWidth()
             .clip(forma)
-            .background(if (selecionada) VerdeFundo else Color.White)
+            .background(if (selecionada) VerdeFundo else CorSuperficie)
             .border(1.5.dp, if (selecionada) VerdeBorda else BordaSuave, forma)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(14.dp)
@@ -638,7 +646,7 @@ internal fun DialogoVinculo(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
-                .background(Color.White)
+                .background(CorSuperficie)
                 .padding(20.dp)
         ) {
             Row(

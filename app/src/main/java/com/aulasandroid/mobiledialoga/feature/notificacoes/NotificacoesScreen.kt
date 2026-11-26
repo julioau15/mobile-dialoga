@@ -66,11 +66,16 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorSucesso
 import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
 import kotlinx.coroutines.delay
+import com.aulasandroid.mobiledialoga.ui.theme.corTema
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
+import com.aulasandroid.mobiledialoga.components.fundoPagina
+import com.aulasandroid.mobiledialoga.components.fundoDegrade
+import com.aulasandroid.mobiledialoga.ui.theme.BrushBotao
 
-private val CorAbaFundo = Color(0xFFEBE2F5)
-private val CorBordaNaoLida = Color(0xFFD5C6EA)
-private val CorTextoLida = Color(0xFF6A6080)
-private val CorTrilhoOff = Color(0xFFE3DAEE)
+private val CorAbaFundo: Color get() = corTema(0xFFEBE2F5)
+private val CorBordaNaoLida: Color get() = corTema(0xFFD5C6EA)
+private val CorTextoLida: Color get() = corTema(0xFF6A6080)
+private val CorTrilhoOff: Color get() = corTema(0xFFE3DAEE)
 
 /**
  * Tela de notificações (lista com abas + configurações), compartilhada por paciente e profissional.
@@ -100,7 +105,7 @@ fun NotificacoesScreen(
 
     BackHandler(enabled = estado.emConfig) { viewModel.fecharConfig() }
 
-    Box(modifier = modifier.fillMaxSize().background(CorFundo)) {
+    Box(modifier = modifier.fillMaxSize().fundoPagina()) {
         if (estado.emConfig) {
             ConfiguracoesNotificacoes(
                 perfil = perfil,
@@ -245,7 +250,7 @@ private fun BotaoMarcarTodas(onClick: () -> Unit) {
         modifier = Modifier
             .height(40.dp)
             .clip(RoundedCornerShape(10.dp))
-            .background(CorBranco)
+            .background(CorSuperficie)
             .border(1.dp, CorBordaNaoLida, RoundedCornerShape(10.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp)
@@ -263,7 +268,7 @@ private fun BotaoEngrenagem(onClick: () -> Unit) {
         modifier = Modifier
             .size(40.dp)
             .clip(RoundedCornerShape(10.dp))
-            .background(CorBranco)
+            .background(CorSuperficie)
             .border(1.dp, CorBordaCard, RoundedCornerShape(10.dp))
             .clickable(onClick = onClick)
     ) {
@@ -310,7 +315,7 @@ private fun Aba(
         modifier = modifier
             .then(if (selecionada) Modifier.shadow(2.dp, forma) else Modifier)
             .clip(forma)
-            .background(if (selecionada) CorBranco else Color.Transparent)
+            .background(if (selecionada) CorSuperficie else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(vertical = 9.dp)
     ) {
@@ -325,7 +330,7 @@ private fun Aba(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .clip(CircleShape)
-                .background(if (selecionada) Color(0xFFE4D6F3) else CorBranco)
+                .background(if (selecionada) corTema(0xFFE4D6F3) else CorSuperficie)
                 .padding(horizontal = 7.dp, vertical = 1.dp)
         ) {
             Text(
@@ -363,7 +368,7 @@ private fun CartaoNotificacao(
             .fillMaxWidth()
             .shadow(if (naoLida) 3.dp else 2.dp, forma)
             .clip(forma)
-            .background(CorBranco)
+            .background(CorSuperficie)
             .border(if (naoLida) 1.5.dp else 1.dp, if (naoLida) CorBordaNaoLida else CorBordaCard, forma)
             .clickable(onClick = acaoClique)
             .padding(14.dp)
@@ -442,7 +447,7 @@ private fun EstadoVazio(
             .fillMaxWidth()
             .shadow(2.dp, forma)
             .clip(forma)
-            .background(CorBranco)
+            .background(CorSuperficie)
             .border(1.dp, CorBordaCard, forma)
             .padding(horizontal = 20.dp, vertical = 32.dp)
     ) {
@@ -455,9 +460,9 @@ private fun EstadoVazio(
             Spacer(Modifier.height(14.dp))
             Button(
                 onClick = onAcao,
-                colors = ButtonDefaults.buttonColors(containerColor = CorPrimaria),
-                shape = RoundedCornerShape(10.dp)
-            ) { Text(acao, fontSize = 13.sp) }
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+                shape = RoundedCornerShape(10.dp), modifier = Modifier.fundoDegrade(BrushBotao, RoundedCornerShape(10.dp))
+) { Text(acao, fontSize = 13.sp) }
         }
     }
 }
@@ -605,9 +610,9 @@ private fun ConfiguracoesNotificacoes(
                 onClick = onSalvar,
                 enabled = !estado.configSalvando && !estado.configCarregando && estado.configPronta,
                 shape = RoundedCornerShape(24.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = CorPrimaria),
-                contentPadding = PaddingValues(horizontal = 22.dp, vertical = 12.dp)
-            ) {
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+                contentPadding = PaddingValues(horizontal = 22.dp, vertical = 12.dp), modifier = (if (!estado.configSalvando && !estado.configCarregando && estado.configPronta) Modifier.fundoDegrade(BrushBotao, RoundedCornerShape(24.dp)) else Modifier)
+) {
                 if (estado.configSalvando) {
                     CircularProgressIndicator(color = CorBranco, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
                 } else {
@@ -627,7 +632,7 @@ private fun CartaoBranco(content: @Composable () -> Unit) {
             .fillMaxWidth()
             .shadow(2.dp, forma)
             .clip(forma)
-            .background(CorBranco)
+            .background(CorSuperficie)
             .border(BorderStroke(1.dp, CorBordaCard), forma)
     ) { content() }
 }

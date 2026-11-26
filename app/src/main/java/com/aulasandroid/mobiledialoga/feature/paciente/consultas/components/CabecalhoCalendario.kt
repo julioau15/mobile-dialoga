@@ -25,6 +25,7 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorEtapaInativa
 import com.aulasandroid.mobiledialoga.ui.theme.CorPrimaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
 
 // Seletor "Mês | Semana | Dia". [compacto] = versão menor, usada na visão Semana (fica ao lado do título).
 @Composable
@@ -51,7 +52,7 @@ fun SeletorVisao(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .clip(RoundedCornerShape(9.dp))
-                    .background(if (selecionada) CorBranco else Color.Transparent)
+                    .background(if (selecionada) CorSuperficie else Color.Transparent)
                     .border(
                         width = 1.dp,
                         color = if (selecionada) CorPrimaria.copy(alpha = 0.35f) else Color.Transparent,

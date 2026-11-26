@@ -23,6 +23,7 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorBorda
 import com.aulasandroid.mobiledialoga.ui.theme.CorBranco
 import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
 
 /**
  * Pop-up do Dialoga: título + X, linha, conteúdo, linha e rodapé com os botões à direita
@@ -41,7 +42,7 @@ fun DialogaDialogo(
     ) {
         Surface(
             shape = RoundedCornerShape(18.dp),
-            color = CorBranco,
+            color = CorSuperficie,
             shadowElevation = 8.dp,
             modifier = Modifier
                 .fillMaxWidth()

@@ -100,10 +100,15 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
 import kotlinx.coroutines.delay
 import java.util.Calendar
 import java.util.Locale
+import com.aulasandroid.mobiledialoga.ui.theme.corTema
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
+import com.aulasandroid.mobiledialoga.components.fundoDegrade
+import com.aulasandroid.mobiledialoga.ui.theme.BrushBotao
+import com.aulasandroid.mobiledialoga.components.BarraProgressoDegrade
 
-private val FundoAnexo = Color(0xFFFAF8FD)
-private val BordaTracejada = Color(0xFFD5C8EA)
-private val DivisorModal = Color(0xFFEFEAF6)
+private val FundoAnexo: Color get() = corTema(0xFFFAF8FD)
+private val BordaTracejada: Color get() = corTema(0xFFD5C8EA)
+private val DivisorModal: Color get() = corTema(0xFFEFEAF6)
 
 @Composable
 fun TarefasPacienteScreen(
@@ -288,7 +293,7 @@ private fun ListaDeTarefas(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(16.dp))
-                            .background(Color.White)
+                            .background(CorSuperficie)
                             .border(1.dp, CorBordaCard, RoundedCornerShape(16.dp))
                             .padding(24.dp),
                         contentAlignment = Alignment.Center
@@ -328,7 +333,7 @@ private fun ListaDeTarefas(
                     .align(Alignment.BottomCenter)
                     .padding(horizontal = 20.dp, vertical = 28.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(if (estado.toastErro) Color(0xFFB91C1C) else Color(0xFF047857))
+                    .background(if (estado.toastErro) corTema(0xFFB91C1C) else corTema(0xFF047857))
                     .clickable(onClick = onFecharToast)
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
@@ -356,8 +361,8 @@ private fun CartaoErroLista(mensagem: String, onTentarNovamente: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(Color(0xFFFEF2F2))
-            .border(1.dp, Color(0xFFFECACA), RoundedCornerShape(12.dp))
+            .background(corTema(0xFFFEF2F2))
+            .border(1.dp, corTema(0xFFFECACA), RoundedCornerShape(12.dp))
             .padding(16.dp)
     ) {
         Text(text = mensagem, fontSize = 13.sp, color = CorErro, lineHeight = 18.sp)
@@ -396,7 +401,7 @@ private fun RowFiltroChipsBadges(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))
-                    .background(if (selecionado) CorPrimaria else Color.White)
+                    .background(if (selecionado) CorPrimaria else CorSuperficie)
                     .border(1.dp, if (selecionado) CorPrimaria else CorBorda, RoundedCornerShape(12.dp))
                     .clickable { onSelecionarFiltro(nome) }
                     .padding(horizontal = 14.dp, vertical = 8.dp)
@@ -415,7 +420,7 @@ private fun RowFiltroChipsBadges(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
                             .clip(CircleShape)
-                            .background(if (selecionado) Color.White.copy(alpha = 0.25f) else Color(0xFFEEE8F6))
+                            .background(if (selecionado) Color.White.copy(alpha = 0.25f) else corTema(0xFFEEE8F6))
                             .padding(horizontal = 7.dp, vertical = 2.dp)
                     ) {
                         Text(
@@ -432,10 +437,10 @@ private fun RowFiltroChipsBadges(
 }
 
 private fun coresStatus(status: String): Pair<Color, Color> = when (status) {
-    "Concluída" -> Pair(Color(0xFFDCFCE7), Color(0xFF15803D))
-    "Em andamento" -> Pair(Color(0xFFE0F2FE), Color(0xFF0284C7))
-    "Em atraso" -> Pair(Color(0xFFFEE2E2), Color(0xFFDC2626))
-    else -> Pair(Color(0xFFF3E8FF), CorPrimaria)
+    "Concluída" -> Pair(corTema(0xFFDCFCE7), corTema(0xFF15803D))
+    "Em andamento" -> Pair(corTema(0xFFE0F2FE), corTema(0xFF0284C7))
+    "Em atraso" -> Pair(corTema(0xFFFEE2E2), corTema(0xFFDC2626))
+    else -> Pair(corTema(0xFFF3E8FF), CorPrimaria)
 }
 
 @Composable
@@ -463,7 +468,7 @@ private fun SeloStatus(status: String) {
 private fun CartaoBranco(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = CorSuperficie),
         border = BorderStroke(1.dp, CorBordaCard),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = modifier.fillMaxWidth()
@@ -534,11 +539,10 @@ private fun CartaoTarefaPrototipo(
                 Text(text = "${tarefa.progresso}%", fontSize = 12.sp, color = CorSecundaria, fontWeight = FontWeight.Bold)
             }
             Spacer(modifier = Modifier.height(4.dp))
-            LinearProgressIndicator(
-                progress = { tarefa.progresso / 100f },
-                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
-                color = CorPrimaria,
-                trackColor = Color(0xFFEFE8F8)
+            BarraProgressoDegrade(
+                progresso = tarefa.progresso / 100f,
+                modifier = Modifier.fillMaxWidth().height(6.dp),
+                trilho = corTema(0xFFEFE8F8)
             )
         }
 
@@ -550,14 +554,14 @@ private fun CartaoTarefaPrototipo(
                     .fillMaxWidth()
                     .height(44.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(Color(0xFFECFDF5))
+                    .background(corTema(0xFFECFDF5))
                     .clickable { onMarcarConcluida?.invoke() }
             ) {
                 Text(
                     text = "Marcar como concluída",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF15803D)
+                    color = corTema(0xFF15803D)
                 )
             }
         }
@@ -571,14 +575,14 @@ private fun CartaoTarefaPrototipo(
                     .fillMaxWidth()
                     .height(44.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(Color(0xFFECFDF5))
+                    .background(corTema(0xFFECFDF5))
                     .clickable(onClick = onAcaoClick)
             ) {
                 Text(
                     text = "Ver respostas",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF15803D)
+                    color = corTema(0xFF15803D)
                 )
             }
         } else {
@@ -679,11 +683,10 @@ private fun TelaRespostaTarefaDetalhada(
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(text = "Progresso: $progresso%", fontSize = 12.sp, color = CorSecundaria)
                 Spacer(modifier = Modifier.height(4.dp))
-                LinearProgressIndicator(
-                    progress = { progresso / 100f },
+                BarraProgressoDegrade(
+                    progresso = progresso / 100f,
                     modifier = Modifier.fillMaxWidth().height(6.dp),
-                    color = CorPrimaria,
-                    trackColor = Color(0xFFEFE8F8)
+                    trilho = corTema(0xFFEFE8F8)
                 )
             }
 
@@ -837,8 +840,8 @@ private fun MensagemInformativa(texto: String, erro: Boolean) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(if (erro) Color(0xFFFEF2F2) else Color.White)
-            .border(1.dp, if (erro) Color(0xFFFECACA) else CorBordaCard, RoundedCornerShape(12.dp))
+            .background(if (erro) corTema(0xFFFEF2F2) else CorSuperficie)
+            .border(1.dp, if (erro) corTema(0xFFFECACA) else CorBordaCard, RoundedCornerShape(12.dp))
             .padding(16.dp)
     ) {
         Text(
@@ -895,7 +898,7 @@ private fun CartaoPergunta(
                             modifier = Modifier
                                 .weight(1f)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(if (sel) Color(0xFFF3EDFD) else Color.White)
+                                .background(if (sel) corTema(0xFFF3EDFD) else CorSuperficie)
                                 .border(
                                     if (sel) 2.dp else 1.dp,
                                     if (sel) CorPrimaria else CorBorda,
@@ -994,7 +997,7 @@ private fun CartaoPergunta(
                                 modifier = Modifier
                                     .size(40.dp)
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(if (sel) CorPrimaria else Color.White)
+                                    .background(if (sel) CorPrimaria else CorSuperficie)
                                     .border(1.dp, if (sel) CorPrimaria else CorBorda, RoundedCornerShape(8.dp))
                                     .clickable(enabled = !somenteLeitura) { onEscalaSelected(pergunta.id, num) }
                             ) {
@@ -1060,12 +1063,12 @@ private fun BotaoModal(
             shape = forma,
             contentPadding = padding,
             colors = ButtonDefaults.buttonColors(
-                containerColor = CorPrimaria,
+                containerColor = Color.Transparent,
                 contentColor = Color.White,
-                disabledContainerColor = Color(0xFFE8E1F2),
+                disabledContainerColor = if (enabled) Color.Transparent else corTema(0xFFE8E1F2),
                 disabledContentColor = CorPrimaria.copy(alpha = 0.7f)
             ),
-            modifier = modifier.height(44.dp)
+            modifier = modifier.height(44.dp).then(if (enabled) Modifier.fundoDegrade(BrushBotao, forma) else Modifier)
         ) {
             if (isLoading) {
                 CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
@@ -1080,7 +1083,7 @@ private fun BotaoModal(
             shape = forma,
             border = BorderStroke(1.dp, CorBorda),
             contentPadding = padding,
-            colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = CorTexto),
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = CorSuperficie, contentColor = CorTexto),
             modifier = modifier.height(44.dp)
         ) {
             Text(text = texto, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
@@ -1105,7 +1108,7 @@ private fun ModalConfirmarEnvio(
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .background(Color.White)
+                .background(CorSuperficie)
         ) {
             Row(
                 modifier = Modifier
@@ -1170,7 +1173,7 @@ private fun ModalNovaTarefaPaciente(
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp, vertical = 24.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .background(Color.White)
+                .background(CorSuperficie)
         ) {
             Row(
                 modifier = Modifier

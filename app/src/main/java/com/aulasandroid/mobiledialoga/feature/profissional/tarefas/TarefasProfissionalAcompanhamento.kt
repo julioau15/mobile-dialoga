@@ -57,6 +57,7 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
 import java.util.Calendar
 import java.util.Locale
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
 
 private val MESES = listOf(
     "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
@@ -201,7 +202,7 @@ private fun SeletorDia(selecionado: String?, diasComTarefa: Set<String>, onSelec
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .clip(RoundedCornerShape(12.dp))
-            .background(Color.White)
+            .background(CorSuperficie)
             .border(1.dp, CorBorda, RoundedCornerShape(12.dp))
             .clickable { aberto = !aberto }
             .padding(horizontal = 16.dp, vertical = 12.dp)
@@ -238,7 +239,7 @@ private fun Calendario(selecionado: String?, diasComTarefa: Set<String>, onSelec
             .fillMaxWidth()
             .shadow(6.dp, RoundedCornerShape(16.dp))
             .clip(RoundedCornerShape(16.dp))
-            .background(Color.White)
+            .background(CorSuperficie)
             .padding(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -289,7 +290,7 @@ private fun Calendario(selecionado: String?, diasComTarefa: Set<String>, onSelec
                                     fontWeight = if (ativo) FontWeight.Bold else FontWeight.Normal
                                 )
                                 if (iso in diasComTarefa) {
-                                    Box(Modifier.padding(top = 1.dp).size(4.dp).clip(CircleShape).background(if (ativo) Color.White else CorPrimaria))
+                                    Box(Modifier.padding(top = 1.dp).size(4.dp).clip(CircleShape).background(if (ativo) CorSuperficie else CorPrimaria))
                                 }
                             }
                         }

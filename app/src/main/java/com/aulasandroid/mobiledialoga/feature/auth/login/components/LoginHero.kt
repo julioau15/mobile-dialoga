@@ -21,7 +21,7 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
 fun LoginHero(modifier: Modifier = Modifier) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         DialogaLogo(altura = 76.dp)
-        Spacer(modifier = Modifier.height(40.dp))
+        Spacer(modifier = Modifier.height(12.dp))
         Text(
             text = "Bem-vindo de volta",
             color = CorTexto,

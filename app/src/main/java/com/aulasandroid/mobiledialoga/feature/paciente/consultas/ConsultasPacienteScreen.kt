@@ -30,6 +30,7 @@ import com.aulasandroid.mobiledialoga.feature.paciente.consultas.components.Toas
 import com.aulasandroid.mobiledialoga.ui.theme.CorErro
 import com.aulasandroid.mobiledialoga.ui.theme.CorFundo
 import com.aulasandroid.mobiledialoga.ui.theme.CorPrimaria
+import com.aulasandroid.mobiledialoga.components.fundoPagina
 
 /**
  * Agenda do paciente: calendário (Mês/Semana/Dia), consultas do dia selecionado e próximas consultas,
@@ -56,7 +57,7 @@ fun ConsultasPacienteScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(CorFundo)
+            .fundoPagina()
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(16.dp),

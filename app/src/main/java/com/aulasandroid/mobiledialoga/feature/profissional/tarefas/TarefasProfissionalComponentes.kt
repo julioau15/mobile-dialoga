@@ -62,10 +62,12 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorPrimariaClara
 import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorSucesso
 import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
+import com.aulasandroid.mobiledialoga.ui.theme.corTema
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
 
-internal val FundoCampoSuave = Color(0xFFF8F7FB)
-internal val BordaTracejada = Color(0xFFD5C8EA)
-internal val DivisorModal = Color(0xFFEFEAF6)
+internal val FundoCampoSuave: Color get() = corTema(0xFFF8F7FB)
+internal val BordaTracejada: Color get() = corTema(0xFFD5C8EA)
+internal val DivisorModal: Color get() = corTema(0xFFEFEAF6)
 
 // ---------- Estrutura ----------
 
@@ -94,7 +96,7 @@ internal fun LinkVoltar(texto: String, onClick: () -> Unit) {
 internal fun CartaoBranco(modifier: Modifier = Modifier, padding: Dp = 20.dp, content: @Composable ColumnScope.() -> Unit) {
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = CorSuperficie),
         border = BorderStroke(1.dp, CorBordaCard),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = modifier.fillMaxWidth()
@@ -117,12 +119,12 @@ internal fun Selo(texto: String, fundo: Color, cor: Color) {
 
 /** Cores dos selos de status (iguais nas duas telas). */
 internal fun coresSelo(rotulo: String): Pair<Color, Color> = when (rotulo) {
-    "Respondida" -> Color(0xFFDCFCE7) to Color(0xFF15803D)
-    "Em andamento" -> Color(0xFFE0F2FE) to Color(0xFF1D4ED8)
-    "Em atraso" -> Color(0xFFFEE2E2) to Color(0xFFDC2626)
-    "Não preenchido" -> Color(0xFFF1F0F4) to Color(0xFF6B6577)
-    "Rascunho" -> Color(0xFFFEF3C7) to Color(0xFFB45309)
-    else -> Color(0xFFEDE6F7) to CorPrimaria // Pendente
+    "Respondida" -> corTema(0xFFDCFCE7) to corTema(0xFF15803D)
+    "Em andamento" -> corTema(0xFFE0F2FE) to corTema(0xFF1D4ED8)
+    "Em atraso" -> corTema(0xFFFEE2E2) to corTema(0xFFDC2626)
+    "Não preenchido" -> corTema(0xFFF1F0F4) to corTema(0xFF6B6577)
+    "Rascunho" -> corTema(0xFFFEF3C7) to corTema(0xFFB45309)
+    else -> corTema(0xFFEDE6F7) to CorPrimaria // Pendente
 }
 
 @Composable
@@ -137,7 +139,7 @@ internal fun SeloStatus(rotulo: String) {
 internal fun RotuloForm(texto: String, obrigatorio: Boolean = false, opcional: Boolean = false) {
     Row(modifier = Modifier.padding(bottom = 8.dp)) {
         Text(text = texto, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = CorTexto)
-        if (obrigatorio) Text(text = " *", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFFDC2626))
+        if (obrigatorio) Text(text = " *", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = corTema(0xFFDC2626))
         if (opcional) Text(text = " (opcional)", fontSize = 14.sp, color = CorSecundaria)
     }
 }
@@ -158,7 +160,7 @@ internal fun BotaoPilula(
         modifier = modifier
             .height(46.dp)
             .clip(formato)
-            .background(if (primario) (if (enabled) CorPrimaria else Color(0xFFD9CDE8)) else Color.White)
+            .background(if (primario) (if (enabled) CorPrimaria else corTema(0xFFD9CDE8)) else CorSuperficie)
             .then(if (primario) Modifier else Modifier.border(1.dp, CorBorda, formato))
             .clickable(enabled = enabled && !isLoading, onClick = onClick)
             .padding(horizontal = 12.dp)
@@ -196,7 +198,7 @@ internal fun CampoSelecao(
                 .fillMaxWidth()
                 .height(altura)
                 .clip(RoundedCornerShape(12.dp))
-                .background(Color.White)
+                .background(CorSuperficie)
                 .border(1.dp, CorBorda, RoundedCornerShape(12.dp))
                 .clickable(enabled = opcoes.isNotEmpty()) { aberto = true }
                 .padding(horizontal = 16.dp)
@@ -207,7 +209,7 @@ internal fun CampoSelecao(
             )
             Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, tint = CorTexto, modifier = Modifier.size(20.dp))
         }
-        DropdownMenu(expanded = aberto, onDismissRequest = { aberto = false }, containerColor = Color.White) {
+        DropdownMenu(expanded = aberto, onDismissRequest = { aberto = false }, containerColor = CorSuperficie) {
             opcoes.forEach { op ->
                 DropdownMenuItem(
                     text = { Text(op, fontSize = 14.sp, color = CorTexto) },
@@ -247,7 +249,7 @@ internal fun AbasPilula(abas: List<String>, selecionada: Int, onSelecionar: (Int
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .background(Color(0xFFE9E0F3))
+            .background(corTema(0xFFE9E0F3))
             .padding(4.dp)
     ) {
         abas.forEachIndexed { i, nome ->
@@ -257,7 +259,7 @@ internal fun AbasPilula(abas: List<String>, selecionada: Int, onSelecionar: (Int
                 modifier = Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(11.dp))
-                    .background(if (ativa) Color.White else Color.Transparent)
+                    .background(if (ativa) CorSuperficie else Color.Transparent)
                     .clickable { onSelecionar(i) }
                     .padding(vertical = 10.dp)
             ) {
@@ -280,8 +282,8 @@ internal fun Avatar(nome: String, cor: Color, tamanho: Dp = 44.dp) {
     }
 }
 
-private val PaletaAvatar = listOf(
-    Color(0xFF7B4FA6), Color(0xFF059669), Color(0xFFD97706), Color(0xFFDC2626), Color(0xFF2563EB), Color(0xFFDB2777)
+private val PaletaAvatar get() = listOf(
+    corTema(0xFF7B4FA6), corTema(0xFF059669), corTema(0xFFD97706), corTema(0xFFDC2626), corTema(0xFF2563EB), corTema(0xFFDB2777)
 )
 
 internal fun corDoAvatar(chave: Int): Color = PaletaAvatar[Math.floorMod(chave, PaletaAvatar.size)]
@@ -295,7 +297,7 @@ internal fun EstadoVazio(emoji: String, titulo: String, subtitulo: String, comCa
                 modifier = Modifier
                     .size(64.dp)
                     .clip(RoundedCornerShape(18.dp))
-                    .background(if (comCartao) Color.Transparent else Color(0xFFF3EDF9))
+                    .background(if (comCartao) Color.Transparent else corTema(0xFFF3EDF9))
             ) { Text(text = emoji, fontSize = 30.sp) }
             Spacer(Modifier.height(12.dp))
             Text(text = titulo, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = CorTexto, textAlign = TextAlign.Center)
@@ -312,11 +314,11 @@ internal fun CartaoErro(mensagem: String, onTentarNovamente: (() -> Unit)? = nul
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .background(Color(0xFFFEF2F2))
-            .border(1.dp, Color(0xFFFECACA), RoundedCornerShape(14.dp))
+            .background(corTema(0xFFFEF2F2))
+            .border(1.dp, corTema(0xFFFECACA), RoundedCornerShape(14.dp))
             .padding(14.dp)
     ) {
-        Text(text = mensagem, color = Color(0xFFB91C1C), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        Text(text = mensagem, color = corTema(0xFFB91C1C), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         if (onTentarNovamente != null) {
             Spacer(Modifier.height(8.dp))
             Text(

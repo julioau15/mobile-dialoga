@@ -88,6 +88,10 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorPrimaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
 import kotlinx.coroutines.delay
+import com.aulasandroid.mobiledialoga.ui.theme.corTema
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
+import com.aulasandroid.mobiledialoga.components.fundoDegrade
+import com.aulasandroid.mobiledialoga.ui.theme.BrushBotao
 
 @Composable
 fun PacientesVinculadosScreen(
@@ -347,7 +351,8 @@ private fun ListaPacientes(
             Button(
                 onClick = onNovoPaciente,
                 shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = CorPrimaria, contentColor = CorBranco)
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = CorBranco),
+                modifier = Modifier.fundoDegrade(BrushBotao, RoundedCornerShape(12.dp))
             ) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 EspacoH(6.dp)
@@ -390,7 +395,7 @@ private fun ListaPacientes(
             estado.pacientes.isEmpty() -> {
                 Card(
                     shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(containerColor = CorBranco),
+                    colors = CardDefaults.cardColors(containerColor = CorSuperficie),
                     border = BorderStroke(1.dp, CorBordaCard),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -444,7 +449,7 @@ private fun FiltroChip(rotulo: String, selecionado: Boolean, onClick: () -> Unit
         modifier = Modifier
             .size(width = 58.dp, height = 40.dp)
             .clip(formato)
-            .background(if (selecionado) CorPrimaria else CorBranco)
+            .background(if (selecionado) CorPrimaria else CorSuperficie)
             .border(1.dp, if (selecionado) CorPrimaria else CorBorda, formato)
             .clickable(onClick = onClick)
     ) {
@@ -469,7 +474,7 @@ private fun CartaoPaciente(
 ) {
     Card(
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = CorBranco),
+        colors = CardDefaults.cardColors(containerColor = CorSuperficie),
         border = BorderStroke(1.dp, CorBordaCard),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = Modifier.fillMaxWidth().clickable(onClick = onAbrir)
@@ -512,7 +517,7 @@ private fun CartaoPaciente(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     Button(
                         onClick = onAceitar,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF15803D), contentColor = Color.White),
+                        colors = ButtonDefaults.buttonColors(containerColor = corTema(0xFF15803D), contentColor = Color.White),
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.weight(1f).height(36.dp)
                     ) {
@@ -701,9 +706,9 @@ private fun CampoModal(
             focusedBorderColor = CorPrimaria,
             unfocusedBorderColor = CorBorda,
             errorBorderColor = CorErro,
-            focusedContainerColor = CorBranco,
-            unfocusedContainerColor = CorBranco,
-            errorContainerColor = CorBranco,
+            focusedContainerColor = CorSuperficie,
+            unfocusedContainerColor = CorSuperficie,
+            errorContainerColor = CorSuperficie,
             focusedTextColor = CorTexto,
             unfocusedTextColor = CorTexto,
             cursorColor = CorPrimaria,

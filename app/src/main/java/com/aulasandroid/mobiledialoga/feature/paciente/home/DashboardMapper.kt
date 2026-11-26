@@ -33,8 +33,11 @@ object HumorScores {
     }
 
     fun humor(v: String?) = when (norm(v)) {
-        "muito bem", "otimo" -> 95; "bem", "bom" -> 75; "neutro", "regular" -> 50
-        "mal", "ruim" -> 30; "muito mal", "pessimo" -> 10
+        "5", "muito bem", "muito bom", "otimo" -> 95
+        "4", "bem", "bom" -> 75
+        "3", "neutro", "regular" -> 50
+        "2", "mal", "ruim" -> 30
+        "1", "muito mal", "muito ruim", "pessimo" -> 10
         else -> 0
     }
 

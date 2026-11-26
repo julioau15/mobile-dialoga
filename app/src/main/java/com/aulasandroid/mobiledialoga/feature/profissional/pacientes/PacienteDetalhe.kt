@@ -64,12 +64,16 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorErro
 import com.aulasandroid.mobiledialoga.ui.theme.CorPrimaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
+import com.aulasandroid.mobiledialoga.ui.theme.corTema
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
+import com.aulasandroid.mobiledialoga.components.fundoDegrade
+import com.aulasandroid.mobiledialoga.ui.theme.BrushBotao
 
-private val CorFundoAbas = Color(0xFFE9E3F4)
-private val CorAzulFundo = Color(0xFFDDEAFE)
-private val CorAzulTexto = Color(0xFF2563EB)
-private val CorVermelhoFundo = Color(0xFFFEE2E2)
-private val CorVermelhoTexto = Color(0xFFDC2626)
+private val CorFundoAbas: Color get() = corTema(0xFFE9E3F4)
+private val CorAzulFundo: Color get() = corTema(0xFFDDEAFE)
+private val CorAzulTexto: Color get() = corTema(0xFF2563EB)
+private val CorVermelhoFundo: Color get() = corTema(0xFFFEE2E2)
+private val CorVermelhoTexto: Color get() = corTema(0xFFDC2626)
 
 @Composable
 internal fun PacienteDetalhe(
@@ -140,7 +144,7 @@ private fun CabecalhoPaciente(
 ) {
     Card(
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = CorBranco),
+        colors = CardDefaults.cardColors(containerColor = CorSuperficie),
         border = BorderStroke(1.dp, CorBordaCard),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = Modifier.fillMaxWidth()
@@ -190,7 +194,7 @@ private fun CabecalhoPaciente(
                     onClick = onSolicitarAcesso,
                     shape = RoundedCornerShape(10.dp),
                     border = BorderStroke(1.dp, CorLinhaSuave),
-                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Color(0xFFF3EEFA), contentColor = CorPrimaria)
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = corTema(0xFFF3EEFA), contentColor = CorPrimaria)
                 ) {
                     Text("Solicitar acesso", fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
@@ -203,7 +207,7 @@ private fun CabecalhoPaciente(
 private fun CartaoNumero(valor: String, rotulo: String, modifier: Modifier = Modifier) {
     Card(
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = CorBranco),
+        colors = CardDefaults.cardColors(containerColor = CorSuperficie),
         border = BorderStroke(1.dp, CorBordaCard),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = modifier
@@ -233,7 +237,7 @@ private fun Abas(selecionada: Int, onSelecionar: (Int) -> Unit) {
                 modifier = Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(9.dp))
-                    .background(if (ativa) CorBranco else Color.Transparent)
+                    .background(if (ativa) CorSuperficie else Color.Transparent)
                     .clickable { onSelecionar(i) }
                     .padding(vertical = 10.dp, horizontal = 4.dp)
             ) {
@@ -313,7 +317,8 @@ private fun AbaAnotacoes(
                 Button(
                     onClick = onNovaNota,
                     shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = CorPrimaria, contentColor = CorBranco)
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = CorBranco),
+                    modifier = Modifier.fundoDegrade(BrushBotao, RoundedCornerShape(10.dp))
                 ) { Text("Nova nota", fontSize = 13.sp, fontWeight = FontWeight.Bold) }
             }
 
@@ -414,7 +419,7 @@ private fun AbaHistoricoTarefas(
 private fun CartaoAba(conteudo: @Composable () -> Unit) {
     Card(
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = CorBranco),
+        colors = CardDefaults.cardColors(containerColor = CorSuperficie),
         border = BorderStroke(1.dp, CorBordaCard),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = Modifier.fillMaxWidth()

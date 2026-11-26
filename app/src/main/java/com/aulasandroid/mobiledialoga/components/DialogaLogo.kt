@@ -20,6 +20,7 @@ fun DialogaLogo(
         painter = painterResource(R.drawable.logo_dialoga),
         contentDescription = "Dialoga",
         contentScale = ContentScale.Fit,
+        colorFilter = filtroImagemTema(),
         modifier = modifier.height(altura)
     )
 }

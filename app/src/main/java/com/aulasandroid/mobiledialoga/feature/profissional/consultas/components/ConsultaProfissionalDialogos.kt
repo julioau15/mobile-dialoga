@@ -71,6 +71,7 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorPrimaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorPrimariaClara
 import com.aulasandroid.mobiledialoga.ui.theme.CorSecundaria
 import com.aulasandroid.mobiledialoga.ui.theme.CorTexto
+import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
 
 // 06:00, 06:30 ... 22:00 (mesmas opções do cadastro de disponibilidade)
 private val OPCOES_HORARIO = (6..21).flatMap { h -> listOf("%02d:00".format(h), "%02d:30".format(h)) } + "22:00"
@@ -102,7 +103,7 @@ fun DetalhesConsultaDialog(
                 onClick = onExcluir,
                 shape = RoundedCornerShape(10.dp),
                 border = BorderStroke(1.dp, CorPerigo.copy(alpha = 0.35f)),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = CorPerigo, containerColor = CorBranco)
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = CorPerigo, containerColor = CorSuperficie)
             ) {
                 Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(6.dp))
@@ -338,7 +339,7 @@ private fun CampoPaciente(
                 expanded = sugestoesAbertas && sugestoes.isNotEmpty(),
                 onDismissRequest = { sugestoesAbertas = false },
                 properties = PopupProperties(focusable = false),
-                containerColor = CorBranco
+                containerColor = CorSuperficie
             ) {
                 sugestoes.forEach { paciente ->
                     DropdownMenuItem(
@@ -393,7 +394,7 @@ private fun CampoHorario(
             DropdownMenu(
                 expanded = aberta,
                 onDismissRequest = { aberta = false },
-                containerColor = CorBranco
+                containerColor = CorSuperficie
             ) {
                 opcoes.forEach { horario ->
                     DropdownMenuItem(
