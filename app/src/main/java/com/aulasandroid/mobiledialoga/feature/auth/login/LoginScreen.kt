@@ -4,14 +4,19 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,6 +47,7 @@ import com.aulasandroid.mobiledialoga.components.fundoPagina
 import com.aulasandroid.mobiledialoga.components.BotaoTema
 
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LoginScreen(
     onCadastrar: () -> Unit,
@@ -54,6 +60,11 @@ fun LoginScreen(
     val estado by viewModel.uiState.observeAsState(LoginUiState())
     val authState = useAuth()
     val context = LocalContext.current
+    val rolagemFormulario = if (WindowInsets.isImeVisible) {
+        Modifier.verticalScroll(rememberScrollState())
+    } else {
+        Modifier
+    }
     var documentoAberto by rememberSaveable { mutableStateOf<TipoDocumento?>(null) }
 
     documentoAberto?.let { tipo ->
@@ -75,6 +86,7 @@ fun LoginScreen(
         Column(
             modifier = Modifier
                 .weight(1f)
+                .then(rolagemFormulario)
                 .padding(horizontal = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
