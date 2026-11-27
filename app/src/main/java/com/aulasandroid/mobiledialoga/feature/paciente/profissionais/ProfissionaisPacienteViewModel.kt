@@ -20,6 +20,10 @@ import kotlinx.coroutines.launch
 import retrofit2.Call
 import retrofit2.awaitResponse
 
+import com.aulasandroid.mobiledialoga.feature.paciente.tarefas.model.TarefaItemDto
+import com.aulasandroid.mobiledialoga.feature.paciente.tratamento.TratamentoMapper
+import com.aulasandroid.mobiledialoga.feature.paciente.tratamento.TratamentoUi
+
 /** Status do vínculo no back: 0 = aguardando aceite, 1 = ativo, 2 = recusado. */
 data class ProfissionalVinculadoUi(
     val idProfissional: Int,
@@ -51,6 +55,9 @@ data class ProfissionaisPacienteState(
     val carregou: Boolean = false,
     val erro: String? = null,
     val profissionais: List<ProfissionalVinculadoUi> = emptyList(),
+    val tarefas: List<TarefaItemDto> = emptyList(),
+    val tratamentos: List<TratamentoUi> = emptyList(),
+    val profissionalSelecionado: ProfissionalVinculadoUi? = null,
     // busca do modal "Novo profissional"
     val buscando: Boolean = false,
     val buscaFeita: Boolean = false,
@@ -67,6 +74,25 @@ data class ProfissionaisPacienteState(
     val toastSucesso: Boolean = true
 )
 
+private fun com.google.gson.JsonElement?.textoNormalizado(): String? {
+    if (this == null || isJsonNull || !isJsonPrimitive) return null
+    return try { asString.trim().lowercase() } catch (_: Exception) { null }
+}
+
+/** 1 = ativo, 0 = pendente, 2 = recusado/encerrado. Sem valor: 1. */
+private fun com.google.gson.JsonElement?.comoStatusVinculo(): Int = when (textoNormalizado()) {
+    null, "" -> 1
+    "1", "ativo", "aceito", "aprovado", "aprovada" -> 1
+    "0", "pendente", "aguardando" -> 0
+    else -> 2
+}
+
+/** 1 = o profissional convidou, 2 = o paciente convidou. */
+private fun com.google.gson.JsonElement?.comoOrigemCadastro(): Int = when (textoNormalizado()) {
+    "2", "paciente" -> 2
+    else -> 1
+}
+
 class ProfissionaisPacienteViewModel : ViewModel() {
 
     var state by mutableStateOf(ProfissionaisPacienteState())
@@ -75,6 +101,10 @@ class ProfissionaisPacienteViewModel : ViewModel() {
     private class Resp(val conectou: Boolean, val codigo: Int, val corpo: JsonObject?) {
         val falhou: Boolean get() = !conectou || (codigo !in 200..299 && codigo != 404)
         val ok: Boolean get() = conectou && codigo in 200..299
+    }
+
+    fun selecionarProfissional(p: ProfissionalVinculadoUi?) {
+        state = state.copy(profissionalSelecionado = p)
     }
 
     fun limparToast() {
@@ -103,10 +133,12 @@ class ProfissionaisPacienteViewModel : ViewModel() {
         viewModelScope.launch {
             val pacienteService = RetrofitFactory().getPacienteService()
 
-            val (respProfissionais, respConsultas) = coroutineScope {
+            val (respProfissionais, respConsultas, respTarefas, respTratamentos) = coroutineScope {
                 val p = async { chamar { pacienteService.getMeusProfissionais(token) } }
                 val c = async { chamar { pacienteService.getMinhasConsultas(token) } }
-                p.await() to c.await()
+                val t = async { chamar { pacienteService.getMinhasTarefas(token) } }
+                val tr = async { chamar { pacienteService.getMeusTratamentos(token) } }
+                Tuple4(p.await(), c.await(), t.await(), tr.await())
             }
 
             if (respProfissionais.falhou) {
@@ -119,30 +151,87 @@ class ProfissionaisPacienteViewModel : ViewModel() {
 
             val proximaPorProfissional = lerProximasConsultas(respConsultas.corpo)
 
-            val lista = respProfissionais.corpo.listaEm("profissional").mapNotNull { elem ->
+            val lista = respProfissionais.corpo.listaEm("profissional", "profissionais").mapNotNull { elem ->
                 try {
                     val obj = elem.asJsonObject
                     val id = obj.num("id")
                     if (id <= 0) return@mapNotNull null
+
+                    val statusVin = (obj.get("status") ?: obj.get("status_vinculo")).comoStatusVinculo()
+                    val origemCad = obj.get("origem_cadastro").comoOrigemCadastro()
+
                     ProfissionalVinculadoUi(
                         idProfissional = id,
                         idVinculo = obj.num("id_vinculo"),
-                        nome = obj.txt("nome_completo") ?: "Profissional $id",
+                        nome = obj.txt("nome_completo") ?: obj.txt("nome") ?: "Profissional $id",
                         especialidades = obj.txt("especialidades"),
-                        statusVinculo = obj.num("status"),
-                        origemCadastro = obj.num("origem_cadastro"),
-                        desdeIso = obj.txt("desde").paraIso(),
+                        statusVinculo = statusVin,
+                        origemCadastro = origemCad,
+                        desdeIso = (obj.txt("desde") ?: obj.txt("data_criacao")).paraIso(),
                         proximaIso = proximaPorProfissional[id],
-                        foto = obj.txt("foto_avatar")
+                        foto = obj.txt("foto_avatar") ?: obj.txt("foto")
                     )
                 } catch (_: Exception) {
                     null
                 }
             }
 
-            state = state.copy(isLoading = false, carregou = true, erro = null, profissionais = lista)
+            val listaTarefas = lerTarefas(respTarefas.corpo)
+            val listaTratamentos = TratamentoMapper.lista(respTratamentos.corpo)
+
+            state = state.copy(
+                isLoading = false,
+                carregou = true,
+                erro = null,
+                profissionais = lista,
+                tarefas = listaTarefas,
+                tratamentos = listaTratamentos
+            )
         }
     }
+
+    private fun lerTarefas(corpo: JsonObject?): List<TarefaItemDto> {
+        val lista = mutableListOf<TarefaItemDto>()
+        for (elem in corpo.listaEm("tarefa", "tarefas", "response", "dados")) {
+            try {
+                if (!elem.isJsonObject) continue
+                val obj = elem.asJsonObject
+                val status = obj.txt("status") ?: "pendente"
+                val concluida = status.lowercase().trim() in listOf("concluida", "concluido", "finalizado", "concluída")
+                val idProfCriador = obj.num("id_profissional_criador")
+                val idPacCriador = obj.num("id_paciente_criador")
+                val doProfissional = idProfCriador > 0
+                val doPaciente = idPacCriador > 0
+                val nomeProfissional = obj.txt("profissional_nome") ?: obj.txt("nome_profissional")
+                    ?: if (doPaciente && !doProfissional) "Você" else "Seu profissional"
+                val criadaPorMim = (doPaciente && !doProfissional) || nomeProfissional == "Você"
+
+                val idTar = obj.num("id_tarefa").takeIf { it > 0 } ?: obj.num("id")
+                val idDest = obj.num("id_tarefa_destinatario").takeIf { it > 0 } ?: idTar
+
+                lista.add(
+                    TarefaItemDto(
+                        id = idTar,
+                        titulo = obj.txt("titulo") ?: "Tarefa sem título",
+                        profissionalNome = nomeProfissional,
+                        tipo = obj.txt("tipo"),
+                        instrucoes = obj.txt("instrucoes"),
+                        anexoArquivo = obj.txt("anexo_arquivo"),
+                        dataEnvio = obj.txt("data_envio"),
+                        idTarefaDestinatario = idDest,
+                        prazo = obj.txt("prazo"),
+                        status = status,
+                        dataConclusao = obj.txt("data_conclusao"),
+                        progresso = if (concluida) 100 else obj.num("progresso").coerceIn(0, 100),
+                        criadaPorMim = criadaPorMim
+                    )
+                )
+            } catch (_: Exception) { }
+        }
+        return lista
+    }
+
+    private data class Tuple4<A, B, C, D>(val a: A, val b: B, val c: C, val d: D)
 
     // Próxima consulta com cada profissional = a data mais próxima de hoje em diante (consultas canceladas não contam)
     private fun lerProximasConsultas(corpo: JsonObject?): Map<Int, String> {

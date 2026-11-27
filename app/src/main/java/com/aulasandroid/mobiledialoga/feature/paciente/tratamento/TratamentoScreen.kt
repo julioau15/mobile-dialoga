@@ -425,7 +425,7 @@ private fun FormularioTratamento(
         Surface(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),
             shape = RoundedCornerShape(16.dp),
-            color = Color.White
+            color = CorSuperficie
         ) {
             Column {
                 Row(
@@ -473,6 +473,7 @@ private fun FormularioTratamento(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(52.dp)
+                                    .background(CorSuperficie, RoundedCornerShape(12.dp))
                                     .border(1.dp, Cores.Borda, RoundedCornerShape(12.dp))
                                     .clip(RoundedCornerShape(12.dp))
                                     .clickable { menuAberto = true }
@@ -483,10 +484,14 @@ private fun FormularioTratamento(
                                 Text(form.frequencia.rotulo, fontSize = 14.sp, color = Cores.Escuro)
                                 Icon(Icons.Default.KeyboardArrowDown, null, tint = Cores.Texto2)
                             }
-                            DropdownMenu(expanded = menuAberto, onDismissRequest = { menuAberto = false }) {
+                            DropdownMenu(
+                                expanded = menuAberto,
+                                onDismissRequest = { menuAberto = false },
+                                containerColor = CorSuperficie
+                            ) {
                                 FrequenciaTratamento.values().forEach { f ->
                                     DropdownMenuItem(
-                                        text = { Text(f.rotulo, fontSize = 14.sp) },
+                                        text = { Text(f.rotulo, fontSize = 14.sp, color = Cores.Escuro) },
                                         onClick = { form = form.comFrequencia(f); menuAberto = false }
                                     )
                                 }
@@ -512,6 +517,7 @@ private fun FormularioTratamento(
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(48.dp)
+                                        .background(CorSuperficie, RoundedCornerShape(12.dp))
                                         .border(1.dp, if (invalido) Cores.Vermelho else Cores.Borda, RoundedCornerShape(12.dp))
                                         .clip(RoundedCornerShape(12.dp))
                                         .clickable {
@@ -562,6 +568,10 @@ private fun FormularioTratamento(
                             enabled = !salvando,
                             shape = RoundedCornerShape(12.dp),
                             border = BorderStroke(1.dp, Cores.Borda),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = CorSuperficie,
+                                contentColor = Cores.Escuro
+                            ),
                             contentPadding = PaddingValues(horizontal = 12.dp)
                         ) { Text("Adicionar outro", fontSize = 13.sp, color = Cores.Escuro, fontWeight = FontWeight.SemiBold) }
                     }

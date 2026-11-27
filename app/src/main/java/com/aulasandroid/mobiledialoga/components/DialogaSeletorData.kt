@@ -54,11 +54,23 @@ private fun primeiroDiaDisponivel(hoje: Dia, disponibilidades: List<Disponibilid
 
 // Tema claro do app para o calendário (o app usa cores claras fixas, mesmo com o celular em modo escuro).
 // É o mesmo esquema usado no seletor de data da agenda do paciente.
-private val EsquemaClaroSeletor get() = lightColorScheme(
+private val EsquemaSeletor get() = if (com.aulasandroid.mobiledialoga.ui.theme.TemaApp.escuro) androidx.compose.material3.darkColorScheme(
     primary = CorPrimaria,
     onPrimary = CorBranco,
     surface = CorSuperficie,
     onSurface = CorTexto,
+    surfaceVariant = com.aulasandroid.mobiledialoga.ui.theme.corTema(0xFF2A2136),
+    onSurfaceVariant = CorSecundaria,
+    background = CorSuperficie,
+    onBackground = CorTexto,
+    error = CorErro
+) else lightColorScheme(
+    primary = CorPrimaria,
+    onPrimary = CorBranco,
+    surface = CorSuperficie,
+    onSurface = CorTexto,
+    surfaceVariant = com.aulasandroid.mobiledialoga.ui.theme.corTema(0xFFF3EDF9),
+    onSurfaceVariant = CorSecundaria,
     background = CorSuperficie,
     onBackground = CorTexto,
     error = CorErro
@@ -232,7 +244,7 @@ private fun SeletorDataCalendario(
             }
         }
     )
-    MaterialTheme(colorScheme = EsquemaClaroSeletor) {
+    MaterialTheme(colorScheme = EsquemaSeletor) {
         DatePickerDialog(
             onDismissRequest = onFechar,
             confirmButton = {

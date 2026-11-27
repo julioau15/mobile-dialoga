@@ -44,12 +44,23 @@ import com.aulasandroid.mobiledialoga.ui.theme.CorSuperficie
 
 private const val MILISSEGUNDOS_POR_DIA = 86_400_000L
 
-// Tema claro do app para os seletores de data/hora (o app usa cores claras fixas, mesmo com o celular em modo escuro)
-private val EsquemaClaro get() = lightColorScheme(
+private val EsquemaSeletor get() = if (com.aulasandroid.mobiledialoga.ui.theme.TemaApp.escuro) darkColorScheme(
     primary = CorPrimaria,
     onPrimary = CorBranco,
     surface = CorSuperficie,
     onSurface = CorTexto,
+    surfaceVariant = com.aulasandroid.mobiledialoga.ui.theme.corTema(0xFF2A2136),
+    onSurfaceVariant = CorSecundaria,
+    background = CorSuperficie,
+    onBackground = CorTexto,
+    error = CorErro
+) else lightColorScheme(
+    primary = CorPrimaria,
+    onPrimary = CorBranco,
+    surface = CorSuperficie,
+    onSurface = CorTexto,
+    surfaceVariant = com.aulasandroid.mobiledialoga.ui.theme.corTema(0xFFF3EDF9),
+    onSurfaceVariant = CorSecundaria,
     background = CorSuperficie,
     onBackground = CorTexto,
     error = CorErro
@@ -391,7 +402,7 @@ private fun SeletorDeData(
             override fun isSelectableYear(year: Int): Boolean = year in anoMinimo..anoMaximo
         }
     )
-    MaterialTheme(colorScheme = EsquemaClaro) {
+    MaterialTheme(colorScheme = EsquemaSeletor) {
         DatePickerDialog(
             onDismissRequest = onFechar,
             confirmButton = {

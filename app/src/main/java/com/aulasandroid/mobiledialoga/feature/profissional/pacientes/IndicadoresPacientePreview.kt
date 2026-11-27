@@ -36,7 +36,7 @@ private fun IndicadoresPacientePreview() {
             paciente = paciente,
             estado = PacientesProfissionalState(
                 idIndicadores = 1, acessos = mapOf(1 to "aprovada"),
-                categorias = setOf("Sentimento", "Energia", "Humor", "Pensamentos", "Horas de sono", "Acontecimentos"),
+                categorias = setOf("Sentimento", "Energia", "Humor", "Pensamentos", "Horas de sono", "Acontecimentos", "Tratamentos"),
                 registrosCompartilhados = registros
             ),
             tarefas = TarefasProfissionalUiState(),

@@ -122,7 +122,7 @@ fun PacienteScreen(onLogout: () -> Unit) {
             PacienteSubRota.RELATORIOS -> RelatoriosPacienteScreen(onNavigate = { subRotaAtual = it }, modifier = modifier)
             PacienteSubRota.TRATAMENTO -> TratamentoScreen(modifier = modifier)
             PacienteSubRota.AGENDA -> ConsultasPacienteScreen(modifier = modifier)
-            PacienteSubRota.PROFISSIONAIS -> BuscaProfissionaisScreen(modifier = modifier)
+            PacienteSubRota.PROFISSIONAIS -> BuscaProfissionaisScreen(onNavigate = { subRotaAtual = it }, modifier = modifier)
             PacienteSubRota.TAREFAS -> TarefasPacienteScreen(modifier = modifier)
             PacienteSubRota.NOTIFICACOES -> NotificacoesPacienteScreen(onNavigate = { subRotaAtual = it }, modifier = modifier)
             PacienteSubRota.PERFIL -> PerfilPacienteScreen(modifier = modifier)

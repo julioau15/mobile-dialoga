@@ -370,21 +370,32 @@ private fun DialogoSolicitacao(
     onRemover: () -> Unit,
     onFechar: () -> Unit
 ) {
-    val opcoes = listOf("Sentimento", "Energia", "Humor", "Pensamentos", "Horas de sono", "Acontecimentos")
+    val opcoes = listOf("Sentimento", "Energia", "Humor", "Pensamentos", "Horas de sono", "Acontecimentos", "Tratamentos")
     var marcadas by remember(solicitacao.id) {
-        mutableStateOf(if (solicitacao.pendente) setOf("Sentimento", "Energia", "Humor", "Horas de sono") else solicitacao.categorias)
+        mutableStateOf(if (solicitacao.pendente) setOf("Sentimento", "Energia", "Humor", "Horas de sono", "Tratamentos") else solicitacao.categorias)
     }
     var confirmarRemocao by remember(solicitacao.id) { mutableStateOf(false) }
     if (confirmarRemocao) {
         AlertDialog(
             onDismissRequest = { if (!respondendo) confirmarRemocao = false },
-            title = { Text("Remover solicitação e acesso?") },
-            text = { Text("O profissional deixará de acessar seus indicadores. Um novo acesso dependerá de outra autorização sua.") },
+            containerColor = CorSuperficie,
+            shape = RoundedCornerShape(16.dp),
+            title = { Text("Remover solicitação e acesso?", color = CoresRelatorio.RoxoEscuro, fontWeight = FontWeight.Bold) },
+            text = { Text("O profissional deixará de acessar seus indicadores. Um novo acesso dependerá de outra autorização sua.", color = CoresRelatorio.Texto2) },
             confirmButton = {
-                Button(onClick = onRemover, enabled = !respondendo) { Text(if (respondendo) "Removendo..." else "Remover") }
+                Button(
+                    onClick = onRemover,
+                    enabled = !respondendo,
+                    colors = ButtonDefaults.buttonColors(containerColor = CoresRelatorio.Vermelho)
+                ) { Text(if (respondendo) "Removendo..." else "Remover", color = Color.White) }
             },
             dismissButton = {
-                OutlinedButton(onClick = { confirmarRemocao = false }, enabled = !respondendo) { Text("Cancelar") }
+                OutlinedButton(
+                    onClick = { confirmarRemocao = false },
+                    enabled = !respondendo,
+                    border = BorderStroke(1.dp, corTema(0xFFE4DFED)),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = CoresRelatorio.RoxoEscuro)
+                ) { Text("Cancelar") }
             }
         )
         return

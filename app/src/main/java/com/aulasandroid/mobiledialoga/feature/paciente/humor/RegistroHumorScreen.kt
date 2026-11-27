@@ -76,7 +76,7 @@ fun RegistroHumorDialog(
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp, vertical = 40.dp),
             shape = RoundedCornerShape(20.dp),
-            color = Color.White
+            color = CorSuperficie
         ) {
             Column {
                 // cabeçalho
@@ -130,15 +130,26 @@ fun RegistroHumorDialog(
                         onClick = onCancelar,
                         enabled = !salvando,
                         shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, BordaChip)
+                        border = BorderStroke(1.dp, BordaChip),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = CorSuperficie,
+                            contentColor = corTema(0xFF2D1B45),
+                            disabledContainerColor = CorSuperficie,
+                            disabledContentColor = CorSecundaria.copy(alpha = 0.5f)
+                        )
                     ) {
-                        Text("Cancelar", color = corTema(0xFF2D1B45), fontWeight = FontWeight.SemiBold)
+                        Text("Cancelar", fontWeight = FontWeight.SemiBold)
                     }
                     Button(
                         onClick = { onSalvar(form.toJsonObject()) },
                         enabled = form.isValido && !salvando,
                         shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color.Transparent,
+                            contentColor = Color.White,
+                            disabledContainerColor = corTema(0xFFE0D8EE).copy(alpha = 0.3f),
+                            disabledContentColor = Color.White.copy(alpha = 0.5f)
+                        ),
                         modifier = (if (form.isValido && !salvando) Modifier.fundoDegrade(BrushBotao, RoundedCornerShape(10.dp)) else Modifier)
                     ) {
                         if (salvando) {
@@ -148,7 +159,7 @@ fun RegistroHumorDialog(
                                 strokeWidth = 2.dp
                             )
                         } else {
-                            Text("Salvar registro", fontWeight = FontWeight.Bold, color = Color.White)
+                            Text("Salvar registro", fontWeight = FontWeight.Bold)
                         }
                     }
                 }
