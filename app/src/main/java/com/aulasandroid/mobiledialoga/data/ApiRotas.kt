@@ -42,7 +42,7 @@ object ApiRotas {
     }
 
     object Administradores {
-0        const val BASE = "/administradores"
+        const val BASE = "/administradores"
         const val ME = "/administradores/me"
         fun porId(id: Int) = "/administradores/$id"
     }

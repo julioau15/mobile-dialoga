@@ -62,6 +62,13 @@ interface SolicitacaoAcessoService {
         @Path("id") idPaciente: Int
     ): Call<JsonObject>
 
+    // Registros de dose de um horário de tratamento (404 quando ainda não há nenhum)
+    @GET("horarios-tratamento/{id}/registros-dose")
+    fun registrosDoseDoHorario(
+        @Header("x-access-token") token: String,
+        @Path("id") idHorario: Int
+    ): Call<JsonObject>
+
     // O profissional logado pede acesso aos indicadores de um paciente
     @POST("pacientes/{id}/solicitacoes-acesso")
     fun solicitarAcessoAoPaciente(

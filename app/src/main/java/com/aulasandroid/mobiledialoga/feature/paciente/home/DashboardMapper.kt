@@ -222,7 +222,7 @@ object DashboardMapper {
     // ---------- registros de humor ----------
 
     fun registrosHumor(json: JsonObject?): List<RegistroHumorApi> =
-        json.paraLista("registros", "registros_humor").mapNotNull { el ->
+        json.paraLista("registros", "registros_humor", "registroHumor").mapNotNull { el ->
             val o = el.objeto() ?: return@mapNotNull null
             // tbl_registro_humor.data é DATE (o insert grava NOW() truncado): só cortar, sem converter fuso
             val data = o.texto("data", "data_registro", "data_criacao", "created_at")?.take(10)

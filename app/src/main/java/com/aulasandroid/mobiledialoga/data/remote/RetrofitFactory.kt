@@ -1,12 +1,37 @@
 package com.aulasandroid.mobiledialoga.data.remote
 
+import android.util.Log
 import com.aulasandroid.mobiledialoga.data.ApiRotas
+import okhttp3.OkHttpClient
+import okhttp3.Interceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.util.concurrent.TimeUnit
 
 class RetrofitFactory {
+    private val loggingInterceptor = Interceptor { chain ->
+        val request = chain.request()
+        Log.d("API_REQUEST", "--> ${request.method} ${request.url}")
+        try {
+            val response = chain.proceed(request)
+            Log.d("API_RESPONSE", "<-- ${response.code} ${request.url}")
+            response
+        } catch (e: Exception) {
+            Log.e("API_ERROR", "<-- FAILED ${request.url}: ${e.message}", e)
+            throw e
+        }
+    }
+
+    private val okHttpClient = OkHttpClient.Builder()
+        .addInterceptor(loggingInterceptor)
+        .connectTimeout(30, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .writeTimeout(30, TimeUnit.SECONDS)
+        .build()
+
     private val retrofit = Retrofit.Builder()
         .baseUrl(ApiRotas.BASE_URL + "/")
+        .client(okHttpClient)
         .addConverterFactory(GsonConverterFactory.create())
         .build()
 

@@ -72,6 +72,10 @@ internal fun AbaIndicadores(
     onRecarregar: () -> Unit
 ) {
     var dias by rememberSaveable(paciente.id) { mutableIntStateOf(7) }
+    val aprovado = estado.acessos[paciente.id]?.lowercase()?.let {
+        it in listOf("aprovada", "aprovado", "autorizada", "aceita")
+    } == true
+
     when {
         estado.carregandoIndicadores || estado.idIndicadores != paciente.id -> {
             CardIndicador {
@@ -88,7 +92,7 @@ internal fun AbaIndicadores(
                 }
             }
         }
-        estado.acessos[paciente.id] != "aprovada" -> {
+        !aprovado -> {
             CardIndicador {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("Indicadores do paciente", color = CorTexto, fontWeight = FontWeight.Bold)
@@ -107,7 +111,7 @@ internal fun AbaIndicadores(
             val inicio = DatasRelatorio.somarDias(hoje, 1 - dias)
             val registros = estado.registrosCompartilhados.filter { it.data in inicio..hoje }
             val categorias = estado.categorias
-            val medias = RelatoriosMapper.medias(registros).filter { it.rotulo in categorias }
+            val medias = RelatoriosMapper.medias(registros).filter { it.rotulo in categorias || categorias.isEmpty() }
             val pontosSono = RelatoriosMapper.sono(registros)
             val resumoSono = RelatoriosMapper.resumoSono(pontosSono)
 
@@ -161,6 +165,34 @@ internal fun AbaIndicadores(
                 registros.forEachIndexed { indice, registro ->
                     if (indice > 0) HorizontalDivider(color = CorBordaCard)
                     AnotacaoPeriodoItem(registro)
+                }
+            }
+
+            if ("Tratamentos" in categorias) {
+                CardIndicador {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        CabecalhoIndicador("℞", "Aderência ao tratamento", "Dados informados pelo paciente · últimos $dias dias")
+                        when {
+                            estado.tratamentosCompartilhados.isEmpty() -> TextoIndicadorVazio("Nenhum tratamento cadastrado.")
+                            estado.carregandoDoses -> CircularProgressIndicator(Modifier.size(20.dp), color = CorPrimaria, strokeWidth = 2.dp)
+                            else -> estado.tratamentosCompartilhados.forEach { tratamento ->
+                                // pendente de hoje ainda pode ser tomada; só conta como falha a de dias anteriores
+                                val doses = tratamento.doses
+                                    .flatMap { estado.dosesPorHorario[it.horarioId].orEmpty() }
+                                    .filter { it.dataIso in inicio..hoje && (it.tomada || it.dataIso < hoje) }
+                                val titulo = listOf(tratamento.nome, tratamento.dosagem).filter { it.isNotBlank() }.joinToString(" ")
+                                if (doses.isEmpty()) {
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                        Text(titulo, color = CorTexto, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                                        Text("Sem registros de dose", color = CorSecundaria, fontSize = 11.sp)
+                                    }
+                                } else {
+                                    val tomadas = doses.count { it.tomada }
+                                    BarraConclusao("$titulo · ${tomadas * 100 / doses.size}%", tomadas, doses.size, VerdeIndicador)
+                                }
+                            }
+                        }
+                    }
                 }
             }
 
@@ -229,7 +261,7 @@ private fun BarraConclusao(titulo: String, quantidade: Int, total: Int, cor: Col
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(titulo, color = CorTexto, fontSize = 11.sp)
-            Text("$quantidade de $total", color = CorSecundaria, fontSize = 11.sp)
+            Text("$quantidade de $total doses".takeIf { titulo.contains("%") } ?: "$quantidade de $total", color = CorSecundaria, fontSize = 11.sp)
         }
         LinearProgressIndicator(
             progress = { quantidade.toFloat() / total }, color = cor, trackColor = corTema(0xFFE8E0F0),

@@ -180,7 +180,8 @@ fun PacientesVinculadosScreen(
                 onExcluirNota = { nota -> dialogo = Dialogo.ExcluirNota(nota.id) },
                 onRecarregarNotas = { token?.let { viewModel.carregarAnotacoes(it, aberto.id) } },
                 onSolicitarAcesso = { dialogo = Dialogo.SolicitarAcesso },
-                onRecarregarIndicadores = { token?.let { viewModel.carregarIndicadores(it, aberto.id) } }
+                onRecarregarIndicadores = { token?.let { viewModel.carregarIndicadores(it, aberto.id) } },
+                onRemover = { dialogo = Dialogo.RemoverPaciente(aberto) }
             )
         }
 

@@ -88,7 +88,8 @@ internal fun PacienteDetalhe(
     onExcluirNota: (AnotacaoUi) -> Unit,
     onRecarregarNotas: () -> Unit,
     onSolicitarAcesso: () -> Unit,
-    onRecarregarIndicadores: () -> Unit
+    onRecarregarIndicadores: () -> Unit,
+    onRemover: () -> Unit
 ) {
     val acompanhamentos = tarefas.acompanhamentos.filter { it.idPaciente == paciente.id }
     val concluidas = acompanhamentos.count { it.status() == StatusDestinatario.CONCLUIDA }
@@ -111,7 +112,7 @@ internal fun PacienteDetalhe(
             Text("Voltar à lista", color = CorSecundaria, fontSize = 14.sp)
         }
 
-        CabecalhoPaciente(paciente, estado, onSolicitarAcesso)
+        CabecalhoPaciente(paciente, estado, onSolicitarAcesso, onRemover)
 
         // Indicadores rápidos
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -140,7 +141,8 @@ internal fun PacienteDetalhe(
 private fun CabecalhoPaciente(
     paciente: PacienteVinculadoUi,
     estado: PacientesProfissionalState,
-    onSolicitarAcesso: () -> Unit
+    onSolicitarAcesso: () -> Unit,
+    onRemover: () -> Unit
 ) {
     Card(
         shape = RoundedCornerShape(14.dp),
@@ -154,11 +156,30 @@ private fun CabecalhoPaciente(
                 AvatarIniciais(paciente.nome, tamanho = 56.dp, fotoUrl = paciente.foto)
                 EspacoH(14.dp)
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(paciente.nome, color = CorTexto, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                    EspacoV(6.dp)
-                    StatusPaciente(paciente)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            paciente.nome,
+                            color = CorTexto,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                        StatusPaciente(paciente)
+                    }
+                    EspacoV(4.dp)
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(corTema(0xFFF3EDF9))
+                            .padding(horizontal = 8.dp, vertical = 3.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("✓", color = CorPrimaria, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("Na plataforma", color = CorPrimaria, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
                     paciente.email?.let {
-                        EspacoV(8.dp)
+                        EspacoV(6.dp)
                         Text(it, color = CorSecundaria, fontSize = 13.sp)
                     }
                     paciente.celular?.let {
@@ -181,7 +202,16 @@ private fun CabecalhoPaciente(
             }
 
             EspacoV(14.dp)
-            if (estado.acessos[paciente.id] == "aprovada") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+            val aprovado = estado.acessos[paciente.id]?.lowercase()?.let { 
+                it in listOf("aprovada", "aprovado", "autorizada", "aceita") 
+            } == true
+
+            if (aprovado) {
                 ChipStatus("Acesso autorizado", CorChipVerdeFundo, CorChipVerdeTexto)
             } else if (estado.carregandoIndicadores && estado.idIndicadores == paciente.id) {
                 Text("Verificando acesso...", color = CorSecundaria, fontSize = 12.sp)
@@ -197,6 +227,29 @@ private fun CabecalhoPaciente(
                     colors = ButtonDefaults.outlinedButtonColors(containerColor = corTema(0xFFF3EEFA), contentColor = CorPrimaria)
                 ) {
                     Text("Solicitar acesso", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(onClick = onRemover)
+                        .padding(horizontal = 8.dp, vertical = 6.dp)
+                ) {
+                    Icon(
+                        Icons.Outlined.Delete,
+                        contentDescription = "Remover paciente",
+                        tint = CorErro,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    EspacoH(4.dp)
+                    Text(
+                        "Remover paciente",
+                        color = CorErro,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
         }

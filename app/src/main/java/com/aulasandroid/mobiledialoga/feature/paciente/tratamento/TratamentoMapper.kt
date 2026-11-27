@@ -12,7 +12,7 @@ object TratamentoMapper {
         if (no.isJsonArray) return no.asJsonArray
         if (!no.isJsonObject) return JsonArray()
         val obj = no.asJsonObject
-        for (k in listOf("tratamento", "tratamentos", "response", "dados")) {
+        for (k in listOf("tratamento", "tratamentos", "medicamentos", "medicacao", "tratamento_paciente", "tratamentos_compartilhados", "response", "dados")) {
             val e = obj.get(k) ?: continue
             if (e.isJsonArray) return e.asJsonArray
             if (e.isJsonObject) achaLista(e).takeIf { it.size() > 0 }?.let { return it }

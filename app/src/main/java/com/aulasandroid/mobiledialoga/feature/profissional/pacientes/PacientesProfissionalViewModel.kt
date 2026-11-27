@@ -55,6 +55,9 @@ data class AnotacaoUi(
     val criadaIso: String?
 )
 
+/** Uma dose registrada pelo paciente: dia previsto (yyyy-MM-dd) e se foi tomada. */
+data class RegistroDoseUi(val dataIso: String, val tomada: Boolean)
+
 data class PacienteBuscaUi(val id: Int, val nome: String, val email: String?)
 
 data class PacientesProfissionalState(
@@ -81,6 +84,9 @@ data class PacientesProfissionalState(
     val categorias: Set<String> = emptySet(),
     val registrosCompartilhados: List<RegistroHumorApi> = emptyList(),
     val tratamentosCompartilhados: List<TratamentoUi> = emptyList(),
+    // doses por id de horário de tratamento (base da aderência)
+    val dosesPorHorario: Map<Int, List<RegistroDoseUi>> = emptyMap(),
+    val carregandoDoses: Boolean = false,
     val toast: String? = null,
     val toastSucesso: Boolean = true
 ) {
@@ -453,7 +459,7 @@ class PacientesProfissionalViewModel : ViewModel() {
         state = state.copy(
             idIndicadores = idPaciente, carregandoIndicadores = true,
             erroIndicadores = null, categorias = emptySet(), registrosCompartilhados = emptyList(),
-            tratamentosCompartilhados = emptyList()
+            tratamentosCompartilhados = emptyList(), dosesPorHorario = emptyMap(), carregandoDoses = false
         )
         indicadoresJob = viewModelScope.launch {
             val resp = chamar { RetrofitFactory().getSolicitacaoAcessoService().indicadoresCompartilhados(token, idPaciente) }
@@ -465,28 +471,65 @@ class PacientesProfissionalViewModel : ViewModel() {
                 )
                 return@launch
             }
-            val dados = resp.corpo?.getAsJsonObject("response")
-            val status = dados?.txt("status").orEmpty()
-            val categorias = dados?.getAsJsonArray("categorias")
-                ?.mapNotNull { it.takeIf { v -> v.isJsonPrimitive }?.asString }?.toSet().orEmpty()
-            // Os tratamentos do paciente vêm junto dos indicadores compartilhados (response.tratamento).
-            // "pacientes/me/tratamentos" seria o tratamento de quem está logado, ou seja, do próprio profissional.
-            val tratamentos = TratamentoMapper.lista(resp.corpo)
+            val corpo = resp.corpo
+            val dados = corpo?.getAsJsonObject("response") ?: corpo?.getAsJsonObject("dados") ?: corpo
+            val rawStatus = dados?.txt("status") ?: corpo?.txt("status")
+            val status = when {
+                rawStatus.isNullOrBlank() -> "aprovada"
+                rawStatus.lowercase() in listOf("aprovada", "aprovado", "ativo", "ativa", "autorizada", "aceita", "ok") -> "aprovada"
+                else -> rawStatus
+            }
+            val catJson = dados?.getAsJsonArray("categorias") ?: corpo?.getAsJsonArray("categorias")
+            val categorias = catJson?.mapNotNull { it.takeIf { v -> v.isJsonPrimitive }?.asString }?.toSet()
+                ?.takeIf { it.isNotEmpty() }
+                ?: setOf("Sentimento", "Energia", "Humor", "Pensamentos", "Horas de sono", "Acontecimentos", "Tratamentos")
+
+            val tratamentos = TratamentoMapper.lista(corpo)
+            val registros = DashboardMapper.registrosHumor(corpo)
 
             state = state.copy(
                 carregandoIndicadores = false,
                 acessos = state.acessos + (idPaciente to status),
                 acessoSolicitado = if (status == "pendente") state.acessoSolicitado + idPaciente else state.acessoSolicitado - idPaciente,
                 categorias = categorias,
-                registrosCompartilhados = DashboardMapper.registrosHumor(resp.corpo),
-                tratamentosCompartilhados = tratamentos
+                registrosCompartilhados = registros,
+                tratamentosCompartilhados = tratamentos,
+                carregandoDoses = "Tratamentos" in categorias && tratamentos.any { it.doses.isNotEmpty() }
             )
+
+            if (state.carregandoDoses) carregarDoses(token, idPaciente, tratamentos)
         }
+    }
+
+    /**
+     * O endpoint de indicadores só traz os tratamentos e seus horários; as doses vêm de
+     * GET /horarios-tratamento/{id}/registros-dose (404 = horário sem registros).
+     */
+    private suspend fun carregarDoses(token: String, idPaciente: Int, tratamentos: List<TratamentoUi>) {
+        val idsHorarios = tratamentos.flatMap { t -> t.doses.map { it.horarioId } }.distinct()
+        val mapa = coroutineScope {
+            idsHorarios.map { id ->
+                async {
+                    val resp = chamar { RetrofitFactory().getSolicitacaoAcessoService().registrosDoseDoHorario(token, id) }
+                    val lista = resp.corpo?.getAsJsonObject("response")?.getAsJsonArray("registroDose")
+                        ?.mapNotNull { el ->
+                            try {
+                                val o = el.asJsonObject
+                                val dia = o.txt("data_hora_prevista")?.take(10) ?: return@mapNotNull null
+                                RegistroDoseUi(dia, o.txt("status").orEmpty().equals("tomada", ignoreCase = true))
+                            } catch (_: Exception) { null }
+                        }.orEmpty()
+                    id to lista
+                }
+            }.map { it.await() }.toMap()
+        }
+        // o paciente aberto pode ter mudado enquanto as doses carregavam
+        if (state.idIndicadores == idPaciente) state = state.copy(dosesPorHorario = mapa, carregandoDoses = false)
     }
 
     private suspend fun chamar(bloco: () -> Call<JsonObject>): Resp = try {
         val r = bloco().awaitResponse()
-        Resp(true, r.code(), if (r.isSuccessful) r.body() else null)
+        Resp(r.isSuccessful, r.code(), if (r.isSuccessful) r.body() else null)
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
