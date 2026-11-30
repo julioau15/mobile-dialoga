@@ -66,7 +66,8 @@ class CadastroViewModel : ViewModel() {
     }
 
     fun onNomeChange(nome: String) {
-        _uiState.value = estado.copy(nome = nome, erroNome = null, erroGeral = null)
+        val nomeSemDigitos = nome.filterNot(Char::isDigit)
+        _uiState.value = estado.copy(nome = nomeSemDigitos, erroNome = null, erroGeral = null)
     }
 
     fun onEmailChange(email: String) {
@@ -115,6 +116,7 @@ class CadastroViewModel : ViewModel() {
         val partesNome = nomeLimpo.split("\\s+".toRegex()).filter { it.isNotBlank() }
         val erroNome = when {
             nomeLimpo.isBlank() -> "Informe seu nome completo"
+            nomeLimpo.any(Char::isDigit) -> "O nome não pode conter números"
             partesNome.size < 2 -> "Informe seu nome completo (ex: Julio Augusto)"
             else -> null
         }

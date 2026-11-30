@@ -22,7 +22,7 @@ fun CamposSenha(
         rotulo = "Senha",
         placeholder = "Mínimo ${PasswordValidator.TAMANHO_MINIMO} caracteres",
         value = senha,
-        onValueChange = onSenhaChange,
+        onValueChange = { onSenhaChange(it.filterNot(Char::isWhitespace)) },
         erro = erroSenha,
         modifier = Modifier.fillMaxWidth()
     )
@@ -31,7 +31,7 @@ fun CamposSenha(
         rotulo = "Confirmar senha",
         placeholder = "Repita a senha",
         value = confirmacao,
-        onValueChange = onConfirmacaoChange,
+        onValueChange = { onConfirmacaoChange(it.filterNot(Char::isWhitespace)) },
         erro = erroConfirmacao,
         permitirMostrar = false,
         modifier = Modifier.fillMaxWidth()
